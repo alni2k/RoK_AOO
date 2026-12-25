@@ -29,7 +29,7 @@ input,select,textarea{background:#0f1930;border:1px solid var(--line);border-rad
 [hidden]{display:none!important}
 header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 12px;background:var(--panel);border-bottom:1px solid var(--line)}
 header .sp{flex:1}
-#side{width:170px}#pwhen{width:178px}#pname{width:160px;font-weight:600}
+#side{width:150px}#pwhen{width:170px}#pname{width:140px;font-weight:600}
 .seg{display:flex}.seg button{border-radius:0;margin-left:-1px}.seg button:first-child{border-radius:6px 0 0 6px;margin:0}.seg button:last-child{border-radius:0 6px 6px 0}
 main.wide{grid-template-columns:minmax(0,1fr)!important}main.wide aside{display:none}
 main{flex:1;min-height:0;display:grid;grid-template-columns:264px minmax(0,1fr) 296px}
@@ -92,6 +92,12 @@ main,main.wide{display:flex;flex-direction:column;min-height:0}aside{display:non
 #table{padding:6px}th,td{padding:6px;font-size:13px;min-width:92px}
 dialog{max-height:92dvh;overflow:auto;padding:14px}#toast{bottom:76px;width:max-content;max-width:92vw;text-align:center}}
 @media(max-height:500px) and (min-width:560px){[data-tab=map].sel main{flex-direction:row}[data-tab=map].sel #right{border-top:0!important}[data-tab=map].sel #left{border-top:0!important}[data-tab=map].sel #mid{flex:1 1 40%}[data-tab=map].sel #right{flex:0 0 34%;max-height:none}[data-tab=map].sel #left{flex:0 0 26%}[data-tab=map].sel #roster{grid-template-columns:1fr}}
+.tm{border-top:1px solid var(--line);padding:10px 0}.tm .row{margin-top:7px}.tm button{white-space:normal;padding:6px}
+.ic{flex:none;vertical-align:middle}.tt{display:flex;gap:2px;align-items:center}.chip{padding-left:2px}.chip .tb{padding:0 5px 0 2px;display:flex}
+.tp{border:0;padding:0;margin:14px 0 0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.tp legend{margin-bottom:5px;font-weight:600}
+.tp label{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 2px;border:1px solid var(--line);border-radius:8px;cursor:pointer;font-size:12px;text-align:center;overflow-wrap:anywhere;line-height:1.2}
+.tp input{position:absolute;opacity:0;pointer-events:none}.tp label:has(:checked){border-color:var(--gold);background:var(--raise)}.tp label:has(:focus-visible){outline:2px solid var(--gold)}
+@media(max-width:820px),(max-height:500px){[data-tab=map].sel .pw{display:none}}
 </style>
 </head>
 <body>
@@ -105,6 +111,7 @@ dialog{max-height:92dvh;overflow:auto;padding:14px}#toast{bottom:76px;width:max-
   <button id="undo" title="Ctrl+Z">Отменить</button>
   <button id="bText" class="main">Текст для чата</button>
   <button id="bPng">Картинка PNG</button>
+  <button id="bTeams">Команды</button>
   <button id="bSave">Сохранить файл</button>
   <button id="bOpen">Открыть</button>
   <button id="bNew">Новый план</button>
@@ -156,7 +163,9 @@ const B=[
 ["tmp","temple",485,350,"Храм Осириса","Temple of Osiris","Osiris Tapınağı"]
 ].map(([id,t,x,y,ru,en,tr])=>({id,t,x:Math.round((x-11)*K),y:Math.round(y*K),ru,en,tr}));
 const BY=Object.fromEntries(B.map(b=>[b.id,b]));
-const DICT={"Название плана":["Plan name","Plan adı"],
+const DICT={"Гарнизон":["Garrison","Garnizon"],"Ралли":["Rally","Ralli"],"Поле":["Field","Saha"],"Чем собирает ралли":["Rally troops","Ralli birliği"],"Чем стоит в гарнизоне":["Garrison troops","Garnizon birliği"],"Чем идёт: {0}":["Troops: {0}","Birlik: {0}"],"Выбрать войска: ":["Choose troops: ","Birlik seç: "],"Не выбрано":["Not chosen","Seçilmedi"],"Выбор сохранится у игрока, и в следующий раз значок поставится сам.":["The choice is saved for the player, so next time the icon is set by itself.","Seçim oyuncuya kaydedilir, bir dahaki sefere simge kendiliğinden gelir."],"не выбраны войска: {0}":["troops not chosen: {0}","birlik seçilmedi: {0}"],
+"Команды":["Teams","Takımlar"],"Сохранённые команды":["Saved teams","Kayıtlı takımlar"],"Название команды":["Team name","Takım adı"],"Сохранить текущую":["Save current","Mevcut olanı kaydet"],"Сохраняются игроки, мощь, войска и расстановка. Если название уже есть, команда обновится.":["Players, power, troops and assignments are saved. If the name exists, that team is updated.","Oyuncular, güç, birlikler ve yerleşim kaydedilir. Aynı ad varsa o takım güncellenir."],"Пока ничего не сохранено.":["Nothing saved yet.","Henüz kayıt yok."],"игроков: {0}":["players: {0}","oyuncu: {0}"],"Только состав":["Roster only","Sadece kadro"],"С расстановкой":["With assignments","Yerleşimle"],"Удалить":["Delete","Sil"],"Точно удалить?":["Delete for sure?","Silinsin mi?"],"Команда сохранена: {0}":["Team saved: {0}","Takım kaydedildi: {0}"],"Команда загружена. Вернуть: «Отменить»":["Team loaded. Use Undo to go back","Takım yüklendi. Dönmek için: Geri al"],"Сначала добавь игроков":["Add players first","Önce oyuncu ekle"],"Не получилось сохранить: память браузера недоступна":["Could not save: browser storage is unavailable","Kaydedilemedi: tarayıcı belleği kullanılamıyor"],"Команда":["Team","Takım"],
+"Название плана":["Plan name","Plan adı"],
 "Дата и время боя":["Battle date and time","Savaş tarihi ve saati"],
 "Наша сторона":["Our side","Bizim taraf"],
 "Мы за Исет (слева вверху)":["We are Iset (top left)","Biz İset (sol üst)"],
@@ -200,7 +209,6 @@ const DICT={"Название плана":["Plan name","Plan adı"],
 "Убрать: ":["Remove: ","Kaldır: "],
 "Никого не найдено.":["Nobody found.","Kimse bulunamadı."],
 "Список пуст. Вставь ники участников, по одному в строке.":["The list is empty. Paste player names, one per line.","Liste boş. Oyuncu adlarını her satıra bir tane olacak şekilde yapıştır."],
-"Показать на примере":["Show an example","Örnek göster"],
 "в ралли нет лидера":["rally has no leader","rallinin lideri yok"],
 "не назначен капитан гарнизона":["no garrison captain","garnizon kaptanı yok"],
 "два капитана гарнизона":["two garrison captains","iki garnizon kaptanı var"],
@@ -240,7 +248,7 @@ const DICT={"Название плана":["Plan name","Plan adı"],
 "Пех":["Inf","Piy"],
 "Кон":["Cav","Süv"],
 "Луч":["Arc","Okç"],
-"Микс":["Mix","Kar"],
+"Микс":["Mix","Karma"],
 "В замене":["Substitute","Yedek"],
 "Удалить игрока":["Delete player","Oyuncuyu sil"],
 "Отмена":["Cancel","Vazgeç"],
@@ -280,7 +288,20 @@ const R={rl:{ru:"Лидер ралли",en:"Rally leader",tr:"Ralli lideri",bg:"
 gl:{ru:"Капитан гарнизона",en:"Garrison captain",tr:"Garnizon kaptanı",bg:"#0c625d",fg:"#ffffff",c:1},gj:{ru:"Гарнизон",en:"Garrison",tr:"Garnizon",bg:"#cfece8",fg:"#07413d",c:1},
 fd:{ru:"Поле и эскорт",en:"Field / escort",tr:"Saha / eskort",bg:"#e8dcf8",fg:"#43256b",c:1}};
 const RK=Object.keys(R), PH={ru:["Обелиски и аванпосты","Алтари и святилища","Ковчег"],en:["Obelisks and outposts","Altars and shrines","The Ark"],tr:["Dikilitaşlar ve karakollar","Sunaklar ve tapınaklar","Ark"]};
-const TYPES={"":"Не указан",inf:"Пехота",cav:"Конница",arc:"Лучники",mix:"Смешанный"}, TS={inf:"Пех",cav:"Кон",arc:"Луч",mix:"Микс"};
+const TP=["inf","cav","arc","mix"],TN={inf:"Пехота",cav:"Конница",arc:"Лучники",mix:"Микс"};
+/* значки войск и ролей, поле 24x24 с центром в нуле */
+const w2='fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"',bd=(c,g)=>`<circle r="11" fill="${c}" stroke="#fff" stroke-width="1.6"/>${g}`;
+const G={
+inf:bd("#2465d6",'<path d="M0 -7.500 6.500 -5V.5C6.500 4.500 3.500 7 0 8.500C-3.500 7 -6.500 4.500 -6.500 .5V-5Z" fill="#fff"/><path d="M0 -5V6M-4.500 -1H4.500" stroke="#2465d6" stroke-width="2"/>'),
+cav:bd("#c8590c",'<path d="M-5 7.500C-5 3.500 -2 2 -2 -.5L-5.500 1.200 -7.500 -1.200 -3 -5.500 -2.500 -8 -.3 -6.200C4.800 -5.800 6.800 -1 6 7.500Z" fill="#fff"/><circle cx="-1.800" cy="-3.200" r="1" fill="#c8590c"/>'),
+arc:bd("#3d8f1f",`<path d="M-1.500 -7.500C6.500 -5 6.500 5 -1.500 7.500" ${w2}/><path d="M-1.500 -7.500V7.500" fill="none" stroke="#fff" stroke-width="1"/><path d="M-7.500 0H7M4.300 -2.700 7.300 0 4.300 2.700" ${w2}/>`),
+mix:bd("#59626f",'<circle cy="-4" r="2.700" fill="#fff"/><circle cx="-4" cy="3" r="2.700" fill="#fff"/><circle cx="4" cy="3" r="2.700" fill="#fff"/>'),
+none:'<circle r="10" fill="#000" fill-opacity=".25" stroke="#fff" stroke-width="1.6" stroke-dasharray="3.500 3"/><path d="M0 -4V4M-4 0H4" stroke="#fff" stroke-width="2"/>',
+r:'<g stroke-linecap="round"><path d="M-8 -9 6 6M8 -9 -6 6" stroke="#ffd9cf" stroke-width="3.400"/><path d="M2 8.500 8.500 2M-2 8.500 -8.500 2" stroke="#f0bf52" stroke-width="2.600"/><path d="M6 6 9.500 9.500M-6 6 -9.500 9.500" stroke="#f0bf52" stroke-width="3"/></g>',
+g:'<path d="M-9 10V-9H-5V-5.500H-2V-9H2V-5.500H5V-9H9V10H3V4.500A3 3 0 0 0 -3 4.500V10Z" fill="#a9f3e8"/>',
+f:'<path d="M-6 10V-10" stroke="#e3d4ff" stroke-width="2.600" stroke-linecap="round"/><path d="M-5 -9.500 9 -5 -5 0Z" fill="#c9acff"/>'};
+const gi=(k,x,y,z)=>`<g transform="translate(${x} ${y}) scale(${z/24})">${G[k]}</g>`,ic=(k,z=20)=>`<svg class="ic" width="${z}" height="${z}" viewBox="-12 -12 24 24" aria-hidden="true">${G[k]}</svg>`;
+const kd=r=>r[0]==="f"?"r":r[0],HN={r:"Ралли",g:"Гарнизон",f:"Поле"};
 const LS="aoo-planner-v1";
 const blank=()=>({v:1,name:"",when:"",side:"iset",lang:"ru",players:[],ph:[0,1,2].map(()=>({a:{},n:{},r:[]}))});
 let S=blank(), hist=[], tmr;
@@ -288,14 +309,20 @@ const mob=()=>matchMedia("(max-width:820px),(max-height:500px)").matches;
 const U={lang:"ru",tab:"map",z:0,cx:W/2,cy:H/2,home:true,ph:0,sel:null,role:"rl",view:"map",arrow:false,vb:[0,0,W,H]};
 const uid=()=>"p"+Math.random().toString(36).slice(2,9);
 const str=(v,n)=>typeof v==="string"?v.slice(0,n):"";
+/* убирает игроков, стрелки и заметку из старого примера, если они остались в сохранённом плане */
+const OLD={Ramses:98,Anubis:91,Cleo:87,Horus:84,Bastet:76,Thoth:72,Sobek:70,Khufu:66,Nefer:61,Isis_77:58,Amon:54,Ra:52};
+function noDemo(o){const l=o.players.filter(p=>!(p&&Object.hasOwn(OLD,p.name)&&OLD[p.name]===p.power));if(l.length===o.players.length)return o;
+  const ar=["395,200,770,160","330,250,930,650"],nt=["Ралли сразу после старта","Rally right after the start","Başlar başlamaz ralli"];
+  if(l.length<=30)l.forEach(p=>{if(p)p.bench=false});
+  return {...o,players:l,ph:o.ph.map(d=>d&&{...d,r:Array.isArray(d.r)?d.r.filter(a=>!ar.includes(String(a))):[],n:Object.fromEntries(Object.entries(d.n||{}).filter(e=>!nt.includes(e[1])))})}}
 function clean(o){ // приводит загруженный файл к корректному виду
   if(!o||typeof o!=="object"||!Array.isArray(o.players)||!Array.isArray(o.ph))throw 0;
-  const s=blank();s.name=str(o.name,60);s.when=str(o.when,20);s.side=o.side==="seth"?"seth":"iset";s.lang=o.lang==="en"?"en":"ru";
+  o=noDemo(o);const s=blank();s.name=str(o.name,60);s.when=str(o.when,20);s.side=o.side==="seth"?"seth":"iset";s.lang=o.lang==="en"?"en":"ru";
   const ids=new Map();
   o.players.slice(0,300).forEach(p=>{if(!p||!str(p.name,40).trim()||ids.has(p.id))return;const id=uid();ids.set(p.id,id);
-    s.players.push({id,name:str(p.name,40).trim(),power:Number.isFinite(p.power)&&p.power>0?p.power:null,type:TS[p.type]?p.type:"",bench:!!p.bench})});
+    s.players.push({id,name:str(p.name,40).trim(),power:Number.isFinite(p.power)&&p.power>0?p.power:null,tr:TN[p.tr]?p.tr:TN[p.type]?p.type:"",tg:TN[p.tg]?p.tg:TN[p.type]?p.type:"",bench:!!p.bench})});
   s.ph.forEach((d,i)=>{const q=o.ph[i]||{};B.forEach(b=>{
-    const l=q.a&&Array.isArray(q.a[b.id])?q.a[b.id].filter(e=>Array.isArray(e)&&ids.has(e[0])&&R[e[1]]).map(e=>[ids.get(e[0]),e[1]]):[];
+    const l=q.a&&Array.isArray(q.a[b.id])?q.a[b.id].filter(e=>Array.isArray(e)&&ids.has(e[0])&&R[e[1]]).map(e=>[ids.get(e[0]),e[1],TN[e[2]]?e[2]:""]):[];
     if(l.length)d.a[b.id]=l;const n=q.n?str(q.n[b.id],500):"";if(n)d.n[b.id]=n});
     if(Array.isArray(q.r))d.r=q.r.filter(a=>Array.isArray(a)&&a.length===4&&a.every(Number.isFinite)).slice(0,200)});
   return s}
@@ -308,14 +335,15 @@ function tstat(){document.documentElement.lang=U.lang;$("#lang").value=U.lang;ST
 function store(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
 function change(f){const before=JSON.stringify(S);f();if(JSON.stringify(S)===before)return;hist.push(before);if(hist.length>80)hist.shift();store();render()}
 function undo(){if(!hist.length)return;S=JSON.parse(hist.pop());store();render()}
-function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("show");clearTimeout(tmr);tmr=setTimeout(()=>e.classList.remove("show"),2400)}
+function toast(t){const e=$("#toast");(dlg.open?dlg:document.body).append(e);e.textContent=t;e.classList.add("show");clearTimeout(tmr);tmr=setTimeout(()=>e.classList.remove("show"),2400)}
 const P=id=>S.players.find(p=>p.id===id), cur=()=>S.ph[U.ph], bn=(b,l=U.lang)=>b[l];
 const list=(bid,ph=U.ph)=>S.ph[ph].a[bid]||[];
-const tasks=(pid,ph=U.ph)=>B.flatMap(b=>list(b.id,ph).filter(e=>e[0]===pid).map(e=>({b,r:e[1]})));
+const tasks=(pid,ph=U.ph)=>B.flatMap(b=>list(b.id,ph).filter(e=>e[0]===pid).map(e=>({b,r:e[1],t:e[2]||""})));
 function drop(d,bid,pid){const l=(d.a[bid]||[]).filter(e=>e[0]!==pid);if(l.length)d.a[bid]=l;else delete d.a[bid]}
 function assign(pid,bid,role,toggle){change(()=>{const d=cur(),old=list(bid).find(e=>e[0]===pid);
   if(old&&old[1]===role){if(toggle)drop(d,bid,pid);return}
-  drop(d,bid,pid);(d.a[bid]=d.a[bid]||[]).push([pid,role])})}
+  drop(d,bid,pid);(d.a[bid]=d.a[bid]||[]).push([pid,role,P(pid)["t"+kd(role)]||""])})}
+const nt=e=>P(e[0]).name+(e[2]?` (${tr(TN[e[2]]).toLocaleLowerCase(U.lang)})`:"");
 const sorted=l=>l.slice().sort((a,b)=>RK.indexOf(a[1])-RK.indexOf(b[1]));
 
 /* ---------- карта ---------- */
@@ -376,13 +404,13 @@ const over=(a,b)=>Math.max(0,Math.min(a[0]+a[2],b[0]+b[2])-Math.max(a[0],b[0]))*
 function layout(ph,fs){
   const lf=Math.min(22,fs*.86),lab={},obs=[];
   for(const b of B){const w=tw(short(b),lf,1)+16,h=lf*1.4,big=b.t==="temple";lab[b.id]=[b.x-w/2,b.y+(big?42:35),w,h];
-    obs.push([[b.x-(big?52:36),b.y-(big?66:60),big?104:72,big?104:94],3,b.id],[lab[b.id],5,b.id])}
-  obs.push([[14,H-172,250,160],2,""]);for(const c of CAMPS)obs.push([[c[0]-95,c[1]-40,190,75],2,""]);
+    obs.push([[b.x-(big?52:36),b.y-(big?66:60),big?104:72,big?104:94],8,b.id],[lab[b.id],5,b.id])}
+  obs.push([[14,H-172,420,160],2,""]);for(const c of CAMPS)obs.push([[c[0]-95,c[1]-40,190,75],2,""]);
   const cards=[],rh=fs*1.32;
   for(const b of B){const l=sorted(list(b.id,ph)).filter(e=>P(e[0]));if(!l.length)continue;
     const grp=[l.filter(e=>e[1][0]==="r"),l.filter(e=>e[1][0]==="g"),l.filter(e=>e[1]==="fd")].filter(x=>x.length);
-    const cells=c=>c.map(e=>{const lead=e[1]==="rl"||e[1]==="gl",t=cut((lead?"★ ":"")+P(e[0]).name,fs*11,fs,1);return {t,r:e[1],w:tw(t,fs,1)+fs*.8}});
-    const shapes=[];for(const per of [3,5,8,30])for(const st of [0,1]){let cols=[];
+    const cells=c=>{const k=c[0][1][0],hd=tr(HN[k])+" "+c.length;return [{hd,k,w:tw(hd,fs*.92,1)+fs*2.1},...c.map(e=>{const lead=e[1]==="rl"||e[1]==="gl",t=cut((lead?"★ ":"")+P(e[0]).name,fs*11,fs,1);return {t,r:e[1],y:e[2],w:tw(t,fs,1)+fs*2.05}})]};
+    const shapes=[];for(const per of [4,6,9,40])for(const st of [0,1]){let cols=[];
       if(st)cols=[grp.flatMap(cells)];else grp.forEach(x=>{const c=cells(x);for(let i=0;i<c.length;i+=per)cols.push(c.slice(i,i+per))});
       if(st&&cols[0].length>per)continue;
       const ws=cols.map(c=>Math.max(...c.map(e=>e.w)));shapes.push({cols,ws,w:ws.reduce((a,c)=>a+c+3,-3)+6,h:Math.max(...cols.map(c=>c.length))*rh+6})}
@@ -403,7 +431,7 @@ function mapSvg(ph,exp){
   const halo='text-anchor="middle" font-weight="700" stroke="#2b1505" stroke-opacity=".75" stroke-width="6" paint-order="stroke" stroke-linejoin="round"';
   const camp=(c,mine,n)=>`<ellipse cx="${c[0]}" cy="${c[1]}" rx="${c[2]-22}" ry="${c[3]-20}" fill="${mine?"#00a497":"#d23a20"}" fill-opacity=".3"/>`+T(c[0],c[1]-3,32,"#fff",n,halo)+T(c[0],c[1]+25,21,mine?"#a9fff3":"#ffd0c4",tr(mine?"наш лагерь":"противник"),halo);
   let o=camp(CAMPS[0],i,tr("Исет"))+camp(CAMPS[1],!i,tr("Сет"))+S.ph[ph].r.map(arrowSvg).join("");
-  for(const c of Y.cards)if(c.gap>10){const [x,y,w,h]=c.R0,u=Math.max(x,Math.min(x+w,c.b.x)),v=Math.max(y,Math.min(y+h,c.b.y+10)),d=`M${c.b.x} ${c.b.y+10}L${u} ${v}`;o+=`<path d="${d}" stroke="#2b1505" stroke-width="7" stroke-opacity=".55"/><path d="${d}" stroke="#fff" stroke-width="3"/>`}
+  for(const c of Y.cards)if(c.gap>10||c.b.x<c.R0[0]||c.b.x>c.R0[0]+c.R0[2]){const [x,y,w,h]=c.R0,u=Math.max(x,Math.min(x+w,c.b.x)),v=Math.max(y,Math.min(y+h,c.b.y+10)),d=`M${c.b.x} ${c.b.y+10}L${u} ${v}`;o+=`<path d="${d}" stroke="#2b1505" stroke-width="7" stroke-opacity=".55"/><path d="${d}" stroke="#fff" stroke-width="3"/>`}
   for(const b of B){const l=list(b.id,ph),lock=OPEN[b.t]>ph,sel=!exp&&U.sel===b.id,L=Y.lab[b.id],big=b.t==="temple";
     let g=`<rect x="-44" y="-62" width="88" height="100" fill="#000" fill-opacity="0"/>`;
     const ral=l.some(e=>e[1][0]==="r"),gar=l.some(e=>e[1][0]==="g");
@@ -412,9 +440,10 @@ function mapSvg(ph,exp){
     if(S.ph[ph].n[b.id])g+=`<circle cx="36" cy="-36" r="13" fill="#1f55c4" stroke="#fff" stroke-width="2.5"/>`+T(36,-29,19,"#fff","i",'text-anchor="middle" font-weight="700"');
     o+=`<g class="bld" data-b="${b.id}" ${exp?"":`tabindex="0" role="button" aria-label="${esc(bn(b))}"`}><g transform="translate(${b.x} ${b.y})">${g}</g><rect x="${L[0]}" y="${L[1]}" width="${L[2]}" height="${L[3]}" rx="5" fill="${sel?"#f0bf52":"#22140a"}" fill-opacity=".9"/>${T(b.x,L[1]+L[3]*.74,Y.lf,sel?"#2b1c00":"#ffe9bd",short(b),'text-anchor="middle" font-weight="600"')}</g>`}
   for(const c of Y.cards){const [x,y,w,h]=c.R0;let X=x+3,g=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="7" fill="#1a0f06" stroke="#ffe9bd" stroke-width="1.5"/>`;
-    c.s.cols.forEach((col,ci)=>{col.forEach((e,k)=>{const yy=y+3+k*Y.rh;g+=`<rect x="${X}" y="${yy}" width="${c.s.ws[ci]}" height="${Y.rh-2}" rx="4" fill="${MC[e.r]}"/>`+T(X+Y.fs*.4,yy+Y.rh*.72,Y.fs,"#fff",e.t,'font-weight="600"')});X+=c.s.ws[ci]+3});
+    c.s.cols.forEach((col,ci)=>{col.forEach((e,k)=>{const yy=y+3+k*Y.rh;const m=yy+Y.rh/2-1;if(e.hd)g+=gi(e.k,X+Y.fs*.8,m,Y.fs*1.05)+T(X+Y.fs*1.65,yy+Y.rh*.7,Y.fs*.92,{r:"#ffb8a6",g:"#a9f3e8",f:"#d9c6ff"}[e.k],e.hd,'font-weight="700"');
+      else g+=`<rect x="${X}" y="${yy}" width="${c.s.ws[ci]}" height="${Y.rh-2}" rx="4" fill="${MC[e.r]}"/>`+gi(e.y||"none",X+Y.fs*.8,m,Y.fs*(e.y?1.2:.95))+T(X+Y.fs*1.65,yy+Y.rh*.72,Y.fs,"#fff",e.t,'font-weight="600"')});X+=c.s.ws[ci]+3});
     o+=`<g data-b="${c.b.id}">${g}</g>`}
-  o+=`<rect x="14" y="${H-172}" width="250" height="160" rx="9" fill="#1a0f06" fill-opacity=".8"/>`+RK.map((r,k)=>`<rect x="26" y="${H-161+k*28.500}" width="24" height="20" rx="4" fill="${MC[r]}"/>`+(r==="rl"||r==="gl"?T(38,H-145+k*28.500,16,"#fff","★",'text-anchor="middle"'):"")+T(60,H-144+k*28.500,19,"#fff",R[r][U.lang])).join("");
+  o+=`<rect x="14" y="${H-172}" width="420" height="160" rx="9" fill="#1a0f06" fill-opacity=".85"/>`+TP.slice(0,3).map((t,k)=>gi(t,294,H-146+k*36,28)+T(316,H-139+k*36,19,"#fff",tr(TN[t]))).join("")+RK.map((r,k)=>`<rect x="26" y="${H-161+k*28.500}" width="24" height="20" rx="4" fill="${MC[r]}"/>`+(r==="rl"||r==="gl"?T(38,H-145+k*28.500,16,"#fff","★",'text-anchor="middle"'):"")+T(60,H-144+k*28.500,19,"#fff",R[r][U.lang])).join("");
   return o}
 
 /* ---------- отрисовка ---------- */
@@ -445,16 +474,16 @@ function renderRoster(){
   l.sort((a,b)=>a.bench-b.bench);
   const box=$("#roster"),st=box.scrollTop;
   box.innerHTML=l.map(p=>{const t=tasks(p.id),on=U.sel&&t.some(x=>x.b.id===U.sel);
-    return `<div class="pl ${on?"on":""} ${p.bench?"bench":""}"><button class="hit" draggable="true" data-p="${p.id}" title="${esc(t.map(x=>bn(x.b)+": "+R[x.r][U.lang]).join("\n")||tr("Без задачи на этом этапе"))}"><span class="nm">${esc(p.name)}</span><span class="dots">${t.map(x=>`<i class="dot" style="background:${{rl:"#ff6a4a",rj:"#c9604c",gl:"#2fd6c6",gj:"#3a918a",fd:"#a583e6"}[x.r]}"></i>`).join("")}</span><span class="pw">${[tr(TS[p.type]||""),p.power?p.power+"M":""].filter(Boolean).join(" ")}</span></button><button class="ed" data-ed="${p.id}" aria-label="${tr("Изменить: ")}${esc(p.name)}">✎</button></div>`}).join("")
-    ||(S.players.length?`<p class="mute" style="padding:8px">${tr("Никого не найдено.")}</p>`:`<div style="padding:8px"><p>${tr("Список пуст. Вставь ники участников, по одному в строке.")}</p><button data-demo>${tr("Показать на примере")}</button></div>`);
+    return `<div class="pl ${on?"on":""} ${p.bench?"bench":""}"><button class="hit" draggable="true" data-p="${p.id}" title="${esc(t.map(x=>bn(x.b)+": "+R[x.r][U.lang]).join("\n")||tr("Без задачи на этом этапе"))}"><span class="nm">${esc(p.name)}</span><span class="dots">${t.map(x=>`<i class="dot" style="background:${{rl:"#ff6a4a",rj:"#c9604c",gl:"#2fd6c6",gj:"#3a918a",fd:"#a583e6"}[x.r]}"></i>`).join("")}</span><span class="tt">${p.tr?ic("r",13)+ic(p.tr,18):""}${p.tg?ic("g",13)+ic(p.tg,18):""}</span><span class="pw">${p.power?p.power+"M":""}</span></button><button class="ed" data-ed="${p.id}" aria-label="${tr("Изменить: ")}${esc(p.name)}">✎</button></div>`}).join("")
+    ||(S.players.length?`<p class="mute" style="padding:8px">${tr("Никого не найдено.")}</p>`:`<div style="padding:8px"><p>${tr("Список пуст. Вставь ники участников, по одному в строке.")}</p></div>`);
   box.scrollTop=st}
-const chip=(pid,r,x)=>`<div class="chip" style="background:${MC[r]};color:#fff;${x?"":"padding-right:8px"}"><span>${esc(P(pid).name)}</span>${x?`<button data-rm="${pid}" aria-label="${tr("Убрать: ")}${esc(P(pid).name)}">×</button>`:""}</div>`;
+const chip=(pid,r,y)=>`<div class="chip" style="background:${MC[r]};color:#fff"><button class="tb" data-tp="${pid}" aria-label="${tr("Выбрать войска: ")}${esc(P(pid).name)}">${ic(y||"none",22)}</button><span>${esc(P(pid).name)}</span><button data-rm="${pid}" aria-label="${tr("Убрать: ")}${esc(P(pid).name)}">×</button></div>`;
 function renderRight(){
   const e=$("#right"),st=e.scrollTop;
   if(!U.sel){
     const w=[];B.forEach(b=>{const l=list(b.id),h=r=>l.some(x=>x[1]===r);
       if(h("rj")&&!h("rl"))w.push([b.id,tr("в ралли нет лидера")]);if(h("gj")&&!h("gl"))w.push([b.id,tr("не назначен капитан гарнизона")]);
-      if(l.filter(x=>x[1]==="gl").length>1)w.push([b.id,tr("два капитана гарнизона")])});
+      if(l.filter(x=>x[1]==="gl").length>1)w.push([b.id,tr("два капитана гарнизона")]);const u=l.filter(x=>!x[2]).length;if(u)w.push([b.id,tr("не выбраны войска: {0}",u)])});
     const free=S.players.filter(p=>!p.bench&&!tasks(p.id).length);
     e.innerHTML=`<h2>${tr("Как расставить")}</h2><p>${tr("Нажми на здание, выбери роль, затем нажимай на ники. На компьютере ник можно перетащить прямо на здание.")}</p><p class="mute">${tr("Масштаб: колесо мыши или два пальца. Один игрок может стоять в нескольких зданиях разными маршами.")}</p>
     <h2 style="margin-top:18px">${tr("Проверка этапа {0}",U.ph+1)}</h2>${S.players.length?`<ul class="chk">${w.map(x=>`<li><button data-go="${x[0]}">${esc(bn(BY[x[0]]))}</button> ${x[1]}</li>`).join("")}${free.length?`<li>${tr("Без задачи ({0}): ",free.length)}${free.map(p=>esc(p.name)).join(", ")}</li>`:""}${!w.length&&!free.length?`<li>${tr("Все игроки основы расставлены, лидеры назначены.")}</li>`:""}</ul>`:`<p class="mute">${tr("Появится, когда добавишь игроков.")}</p>`}`;
@@ -462,11 +491,11 @@ function renderRight(){
   const b=BY[U.sel],l=list(b.id);
   e.innerHTML=`<div style="display:flex;justify-content:space-between;gap:8px;align-items:start"><h2>${esc(bn(b))}</h2><button data-close aria-label="${tr("Закрыть")}">×</button></div>
   <div class="small mute info">${U.lang==="en"?"":esc(bn(b,"en"))+"<br>"}${PTS[b.t]?tr("Очки: первый захват {0}, удержание {1} в минуту",...PTS[b.t]):tr("Очки: доставка ковчега 3000")}${OPEN[b.t]>U.ph?`<br><span style="color:var(--gold)">${tr("Откроется на этапе {0}",OPEN[b.t]+1)}</span>`:""}</div>
-  ${RK.map((r,i)=>`<div class="role ${U.role===r?"act":""}" data-r="${r}"><button class="rh" aria-pressed="${U.role===r}" style="background:none;color:inherit"><i class="dot" style="background:${MC[r]}"></i>${R[r][U.lang]}<span class="mute small" style="margin-left:auto">${i+1}</span></button><div class="chips">${l.filter(x=>x[1]===r).map(x=>chip(x[0],r,1)).join("")||(U.role===r?`<span class="mute small hint">${tr("Нажми на ник в списке")}</span>`:"")}</div></div>`).join("")}
+  ${RK.map((r,i)=>`<div class="role ${U.role===r?"act":""}" data-r="${r}"><button class="rh" aria-pressed="${U.role===r}" style="background:none;color:inherit"><i class="dot" style="background:${MC[r]}"></i>${R[r][U.lang]}<span class="mute small" style="margin-left:auto">${i+1}</span></button><div class="chips">${l.filter(x=>x[1]===r).map(x=>chip(x[0],r,x[2])).join("")||(U.role===r?`<span class="mute small hint">${tr("Нажми на ник в списке")}</span>`:"")}</div></div>`).join("")}
   <label class="f">${tr("Заметка")}<textarea id="note" rows="3" maxlength="500" placeholder="${tr("Например: ралли на 1:30, потом подкрепить обелиск")}">${esc(cur().n[b.id]||"")}</textarea></label>`;
   e.scrollTop=st}
 function renderTable(){
-  $("#table").innerHTML=S.players.length?`<table><thead><tr><th>${tr("Игрок")}</th>${PH[U.lang].map((p,i)=>`<th>${i+1}. ${p}</th>`).join("")}</tr></thead><tbody>${S.players.slice().sort((a,b)=>a.bench-b.bench||a.name.localeCompare(b.name)).map(p=>`<tr><td><b>${esc(p.name)}</b>${p.bench?`<br><span class="mute small">${tr("замена")}</span>`:""}</td>${[0,1,2].map(i=>`<td>${tasks(p.id,i).map(t=>`<div>${esc(bn(t.b))}: <span class="mute">${R[t.r][U.lang].toLocaleLowerCase(U.lang)}</span></div>`).join("")||`<span class="mute">${tr("нет задачи")}</span>`}</td>`).join("")}</tr>`).join("")}</tbody></table>`:`<p class="mute">${tr("Сначала добавь игроков.")}</p>`}
+  $("#table").innerHTML=S.players.length?`<table><thead><tr><th>${tr("Игрок")}</th>${PH[U.lang].map((p,i)=>`<th>${i+1}. ${p}</th>`).join("")}</tr></thead><tbody>${S.players.slice().sort((a,b)=>a.bench-b.bench||a.name.localeCompare(b.name)).map(p=>`<tr><td><b>${esc(p.name)}</b>${p.bench?`<br><span class="mute small">${tr("замена")}</span>`:""}</td>${[0,1,2].map(i=>`<td>${tasks(p.id,i).map(t=>`<div>${esc(bn(t.b))}: <span class="mute">${R[t.r][U.lang].toLocaleLowerCase(U.lang)}</span> ${t.t?ic(t.t,18):""}</div>`).join("")||`<span class="mute">${tr("нет задачи")}</span>`}</td>`).join("")}</tr>`).join("")}</tbody></table>`:`<p class="mute">${tr("Сначала добавь игроков.")}</p>`}
 
 /* ---------- карта: мышь ---------- */
 const map=$("#map");let g=null;
@@ -508,10 +537,10 @@ document.addEventListener("drop",e=>{const t=tgt(e);if(!t)return;e.preventDefaul
 
 /* ---------- кнопки ---------- */
 $("#left").addEventListener("click",e=>{const p=e.target.closest("[data-p]"),d=e.target.closest("[data-ed]");
-  if(d)return editDlg(P(d.dataset.ed));if(e.target.closest("[data-demo]"))return demo();
+  if(d)return editDlg(P(d.dataset.ed));
   if(p){if(!U.sel)return toast(tr("Сначала выбери здание на карте"));assign(p.dataset.p,U.sel,U.role,true)}});
 $("#right").addEventListener("click",e=>{const x=e.target.closest("[data-rm]"),r=e.target.closest("[data-r]"),go=e.target.closest("[data-go]");
-  if(x)return change(()=>drop(cur(),U.sel,x.dataset.rm));if(e.target.closest("[data-close]")){U.sel=null;return render()}
+  if(x)return change(()=>drop(cur(),U.sel,x.dataset.rm));const tp=e.target.closest("[data-tp]");if(tp)return troopDlg(tp.dataset.tp);if(e.target.closest("[data-close]")){U.sel=null;return render()}
   if(go){return pick(go.dataset.go)}if(r){U.role=r.dataset.r;renderRight()}});
 $("#right").addEventListener("change",e=>{if(e.target.id==="note"){const v=e.target.value.trim(),b=U.sel;change(()=>{if(v)cur().n[b]=v;else delete cur().n[b]})}});
 $("#phases").onclick=e=>{const b=e.target.closest("[data-ph]");if(b){U.ph=+b.dataset.ph;render()}};
@@ -533,30 +562,32 @@ document.addEventListener("keydown",e=>{const inp=/^(INPUT|TEXTAREA|SELECT)$/.te
   if(inp||e.ctrlKey||e.metaKey||e.altKey)return;
   if(U.sel&&/^[1-5]$/.test(e.key)){U.role=RK[e.key-1];renderRight()}if(e.key==="Escape"){U.sel=null;U.arrow=false;render()}});
 /* окна */
-const dlg=$("#dlg");function openDlg(h){dlg.innerHTML=h;dlg.showModal()}
-dlg.addEventListener("click",e=>{if(e.target===dlg||e.target.closest("[data-x]"))dlg.close()});
+const dlg=$("#dlg");function openDlg(h){document.body.append($("#toast"));dlg.innerHTML=h;if(!dlg.open)dlg.showModal()}
+dlg.addEventListener("close",()=>document.body.append($("#toast")));dlg.addEventListener("click",e=>{if(e.target===dlg||e.target.closest("[data-x]"))dlg.close()});
 const num=v=>{const n=parseFloat(String(v).replace(",","."));return n>0?n:null};
+const pickRow=(n,t,v,k)=>`<fieldset class="tp"><legend>${k?ic(k,16)+" ":""}${t}</legend>${TP.map(x=>`<label><input type="radio" name="${n}" value="${x}" ${v===x?"checked":""}>${ic(x,30)}<span>${tr(TN[x])}</span></label>`).join("")}<label><input type="radio" name="${n}" value="" ${v?"":"checked"}>${ic("none",30)}<span>${tr("Не выбрано")}</span></label></fieldset>`;
+function troopDlg(pid){const bid=U.sel,e0=list(bid).find(e=>e[0]===pid);if(!e0)return;const k=kd(e0[1]);
+  openDlg(`<form><h2>${esc(P(pid).name)}</h2>${pickRow("t",tr("Чем идёт: {0}",R[e0[1]][U.lang].toLocaleLowerCase(U.lang)),e0[2],e0[1][0])}<p class="mute small">${tr("Выбор сохранится у игрока, и в следующий раз значок поставится сам.")}</p><div class="foot"><button type="button" data-x>${tr("Закрыть")}</button></div></form>`);
+  dlg.querySelector("form").onchange=x=>{const v=x.target.value;dlg.close();change(()=>{const e=list(bid).find(e=>e[0]===pid);if(e)e[2]=v;if(v)P(pid)["t"+k]=v})}}
 function editDlg(p){
-  openDlg(`<form><h2>${tr(p?"Изменить игрока":"Новый игрок")}</h2><label class="f">${tr("Ник")}<input name="n" required maxlength="40" value="${esc(p?p.name:"")}"></label><label class="f">${tr("Сила, млн")}<input name="w" inputmode="decimal" value="${p&&p.power||""}"></label><label class="f">${tr("Войска")}<select name="t">${Object.entries(TYPES).map(([k,v])=>`<option value="${k}" ${p&&p.type===k?"selected":""}>${tr(v)}</option>`).join("")}</select></label><label class="f"><input type="checkbox" name="b" style="width:auto" ${p&&p.bench?"checked":""}> ${tr("В замене")}</label><div class="foot">${p?`<button type="button" id="del" style="margin-right:auto">${tr("Удалить игрока")}</button>`:""}<button type="button" data-x>${tr("Отмена")}</button><button class="main">${tr("Сохранить")}</button></div></form>`);
+  openDlg(`<form><h2>${tr(p?"Изменить игрока":"Новый игрок")}</h2><label class="f">${tr("Ник")}<input name="n" required maxlength="40" value="${esc(p?p.name:"")}"></label><label class="f">${tr("Сила, млн")}<input name="w" inputmode="decimal" value="${p&&p.power||""}"></label>${pickRow("tr",tr("Чем собирает ралли"),p&&p.tr,"r")}${pickRow("tg",tr("Чем стоит в гарнизоне"),p&&p.tg,"g")}<label class="f"><input type="checkbox" name="b" style="width:auto" ${p&&p.bench?"checked":""}> ${tr("В замене")}</label><div class="foot">${p?`<button type="button" id="del" style="margin-right:auto">${tr("Удалить игрока")}</button>`:""}<button type="button" data-x>${tr("Отмена")}</button><button class="main">${tr("Сохранить")}</button></div></form>`);
   const f=dlg.querySelector("form");f.onsubmit=e=>{e.preventDefault();const n=f.n.value.trim();if(!n)return;
-    change(()=>{const o={name:n,power:num(f.w.value),type:f.t.value,bench:f.b.checked};if(p)Object.assign(P(p.id),o);else S.players.push({id:uid(),...o})});dlg.close()};
+    change(()=>{const o={name:n,power:num(f.w.value),tr:f.tr.value,tg:f.tg.value,bench:f.b.checked};if(p){Object.assign(P(p.id),o);S.ph.forEach(d=>Object.values(d.a).forEach(l=>l.forEach(e=>{if(e[0]===p.id&&!e[2])e[2]=o["t"+kd(e[1])]})))}else S.players.push({id:uid(),...o})});dlg.close()};
   if(p)$("#del").onclick=()=>{change(()=>{S.players=S.players.filter(x=>x.id!==p.id);S.ph.forEach(d=>B.forEach(b=>drop(d,b.id,p.id)))});dlg.close();toast(tr("Игрок удалён. Вернуть: «Отменить»"))}}
 $("#bAdd").onclick=()=>editDlg(null);
 function addMany(txt){const have=new Set(S.players.map(p=>p.name.toLowerCase()));let n=0;
-  txt.split(/\r?\n/).forEach(r=>{let s=r.trim(),w=null;const m=s.match(/^(.*?)\s*[;,\t]\s*(\d+(?:[.,]\d+)?)\s*[mMмМ]?$/);if(m&&m[1]){s=m[1].trim();w=num(m[2])}
-    s=s.slice(0,40);if(!s||have.has(s.toLowerCase()))return;have.add(s.toLowerCase());S.players.push({id:uid(),name:s,power:w,type:"",bench:S.players.filter(p=>!p.bench).length>=30});n++});return n}
+  txt.split(/\r?\n/).forEach(r=>{let s=r.trim().replace(/^\[[^\]]{1,6}\]\s*/,""),w=null;const m=s.match(/^(.*?)\s*[;,\t]\s*(\d+(?:[.,]\d+)?)\s*[mMмМ]?$/);if(m&&m[1]){s=m[1].trim();w=num(m[2])}
+    s=s.slice(0,40);const old=s&&S.players.find(p=>p.name.toLowerCase()===s.toLowerCase());if(old&&w)old.power=w;if(!s||have.has(s.toLowerCase()))return;have.add(s.toLowerCase());S.players.push({id:uid(),name:s,power:w,tr:"",tg:"",bench:S.players.filter(p=>!p.bench).length>=30});n++});return n}
 $("#bBulk").onclick=()=>{openDlg(`<h2>${tr("Вставить список")}</h2><p class="mute">${tr("Один ник в строке. Силу в миллионах можно дописать через запятую. После 30 человек остальные попадут в замену.")}</p><textarea id="bulk" rows="12" placeholder="Player One, 85&#10;Player Two, 62&#10;Player Three" aria-label="${tr("Список игроков")}"></textarea><div class="foot"><button data-x>${tr("Отмена")}</button><button class="main" id="bulkOk">${tr("Добавить")}</button></div>`);
   $("#bulkOk").onclick=()=>{const t=$("#bulk").value;let n=0;change(()=>{n=addMany(t)});dlg.close();toast(tr("Добавлено игроков: {0}",n))}};
-function demo(){change(()=>{addMany("Ramses, 98\nAnubis, 91\nCleo, 87\nHorus, 84\nBastet, 76\nThoth, 72\nSobek, 70\nKhufu, 66\nNefer, 61\nIsis_77, 58\nAmon, 54\nRa, 52");const i=n=>S.players.find(p=>p.name===n).id;
-  S.ph[0]={a:{ob1:[[i("Ramses"),"rl"],[i("Cleo"),"rj"],[i("Thoth"),"rj"],[i("Sobek"),"gl"],[i("Nefer"),"gj"]],ob2:[[i("Horus"),"gl"],[i("Amon"),"gj"]],os1:[[i("Anubis"),"rl"],[i("Bastet"),"rj"],[i("Khufu"),"rj"]],oi3:[[i("Isis_77"),"gl"],[i("Ra"),"fd"]]},n:{os1:tr("Ралли сразу после старта")},r:[[395,200,770,160],[330,250,930,650]]}});pick("ob1")}
 
 /* ---------- текст, картинка, файл ---------- */
 const when=()=>S.when?S.when.replace(/^(\d+)-(\d+)-(\d+)T/,"$3.$2.$1 "):"";
 function planText(phs,by,L){const o=[["ARK OF OSIRIS",S.name,when()].filter(Boolean).join(" | ")];
-  if(by==="p"){S.players.slice().sort((a,b)=>a.name.localeCompare(b.name)).forEach(p=>{const l=phs.flatMap(i=>{const t=tasks(p.id,i);return t.length?[`  ${tr("Этап")} ${i+1}: `+t.map(x=>`${bn(x.b,L)} (${R[x.r][L].toLocaleLowerCase(L)})`).join("; ")]:[]});if(l.length)o.push("",p.name,...l)})}
+  if(by==="p"){S.players.slice().sort((a,b)=>a.name.localeCompare(b.name)).forEach(p=>{const l=phs.flatMap(i=>{const t=tasks(p.id,i);return t.length?[`  ${tr("Этап")} ${i+1}: `+t.map(x=>`${bn(x.b,L)} (${[R[x.r][L],x.t&&tr(TN[x.t])].filter(Boolean).join(", ").toLocaleLowerCase(L)})`).join("; ")]:[]});if(l.length)o.push("",p.name,...l)})}
   else phs.forEach(i=>{o.push("",`=== ${tr("Этап")} ${i+1}: ${PH[L][i]} ===`);let any=0;
     B.forEach(b=>{const l=list(b.id,i),n=S.ph[i].n[b.id];if(!l.length&&!n)return;any=1;o.push("",bn(b,L));
-      RK.forEach(r=>{const x=l.filter(e=>e[1]===r).map(e=>P(e[0]).name);if(x.length)o.push(`  ${R[r][L]}: ${x.join(", ")}`)});if(n)o.push(`  ${tr("Заметка")}: ${n}`)});
+      RK.forEach(r=>{const x=l.filter(e=>e[1]===r).map(nt);if(x.length)o.push(`  ${R[r][L]}: ${x.join(", ")}`)});if(n)o.push(`  ${tr("Заметка")}: ${n}`)});
     if(!any)o.push(tr("Нет назначений"))});
   return o.join("\n")}
 $("#bText").onclick=()=>{openDlg(`<h2>${tr("Текст для чата")}</h2><div class="row" style="margin:10px 0"><select id="t1" aria-label="${tr("Этап")}"><option value="c">${tr("Этап")} ${U.ph+1}</option><option value="a">${tr("Все этапы")}</option></select><select id="t2" aria-label="${tr("Группировка")}"><option value="b">${tr("По зданиям")}</option><option value="p">${tr("По игрокам")}</option></select><select id="t3" aria-label="${tr("Язык")}"><option value="en">English</option><option value="ru">Русский</option><option value="tr">Türkçe</option></select></div><textarea id="tt" rows="15" readonly aria-label="${tr("Текст плана")}"></textarea><div class="foot"><button data-x>${tr("Закрыть")}</button><button class="main" id="tc">${tr("Скопировать")}</button></div>`);
@@ -573,7 +604,7 @@ function sheet(ph){ // карта и полный список под ней
   const L=U.lang,col=[0,0,0],top=80+H+24;let body="";
   B.forEach(b=>{const l=list(b.id,ph),n=S.ph[ph].n[b.id];if(!l.length&&!n)return;const c=col.indexOf(Math.min(...col)),x=30+c*522;let y=top+col[c]+24;
     body+=T(x,y,24,"#f0bf52",bn(b),'font-weight="700"');
-    RK.forEach(r=>{const q=l.filter(e=>e[1]===r).map(e=>P(e[0]).name);if(q.length)wrap(R[r][L]+": "+q.join(", "),490,20).forEach(t=>{y+=27;body+=T(x,y,20,"#eef2fa",t)})});
+    RK.forEach(r=>{const q=l.filter(e=>e[1]===r).map(nt);if(q.length)wrap(R[r][L]+": "+q.join(", "),490,20).forEach(t=>{y+=27;body+=T(x,y,20,"#eef2fa",t)})});
     if(n)wrap(tr("Заметка")+": "+n,490,20).forEach(t=>{y+=27;body+=T(x,y,20,"#a9b7d3",t)});col[c]=y-top+26});
   const h=top+Math.max(...col)+16,head=[S.name||"Ark of Osiris",`${tr("Этап")} ${ph+1}: ${PH[L][ph]}`,when()].filter(Boolean).join("   |   ");
   return {h,svg:`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${h}" viewBox="0 0 ${W} ${h}"><rect width="${W}" height="${h}" fill="#101b33"/><svg y="80" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><image width="${W}" height="${H}" preserveAspectRatio="none" href="${bgImg()}"/>${mapSvg(ph,true)}</svg><rect width="${W}" height="80" fill="#101b33"/>${T(30,52,32,"#eef2fa",cut(head,1540,32,1),'font-weight="700"')}${body}</svg>`}}
@@ -581,6 +612,26 @@ $("#bPng").onclick=()=>{const {svg,h}=sheet(U.ph),im=new Image(),ph=U.ph;im.onlo
   c.toBlob(b=>{if(!b)return toast(tr("Не получилось создать картинку"));
     openDlg(`<h2>${tr("Картинка этапа {0}",ph+1)}</h2><img id="png" alt="${tr("Картинка этапа {0}",ph+1)}"><p class="mute small">${tr("На телефоне можно удерживать картинку, чтобы сохранить или отправить.")}</p><div class="foot"><button data-x>${tr("Закрыть")}</button><button class="main" id="dlp">${tr("Скачать")}</button></div>`);
     $("#png").src=c.toDataURL("image/jpeg",.9);$("#dlp").onclick=()=>save(b,`${fn()} - ${ph+1}.png`)})};im.onerror=()=>toast(tr("Не получилось создать картинку"));im.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg)};
+/* сохранённые команды: полный план под названием, загружается целиком или только состав */
+const TK=LS+"-teams";
+function teams(){try{const a=JSON.parse(localStorage.getItem(TK)||"[]");return Array.isArray(a)?a.filter(x=>x&&typeof x.n==="string"&&x.s&&Array.isArray(x.s.players)):[]}catch(e){return []}}
+function putTeams(a){try{localStorage.setItem(TK,JSON.stringify(a));return true}catch(e){toast(tr("Не получилось сохранить: память браузера недоступна"));return false}}
+function loadTeam(x,all){let n;try{n=clean(x.s)}catch(e){return}
+  change(()=>{if(all){S=n;return}
+    const m=new Map(S.players.map(p=>[p.name.toLowerCase(),p.id]));n.players.forEach(p=>{const id=m.get(p.name.toLowerCase());if(id)p.id=id});S.players=n.players;
+    const ok=new Set(n.players.map(p=>p.id));S.ph.forEach(d=>Object.keys(d.a).forEach(b=>{d.a[b]=d.a[b].filter(e=>ok.has(e[0]));if(!d.a[b].length)delete d.a[b]}))});
+  U.sel=null;render();dlg.close();toast(tr("Команда загружена. Вернуть: «Отменить»"))}
+function teamsDlg(){const a=teams();let nm=S.name;if(!nm){let i=1;while(a.some(x=>x.n===tr("Команда")+" "+i))i++;nm=tr("Команда")+" "+i}
+  openDlg(`<h2>${tr("Сохранённые команды")}</h2><form class="row" style="margin-top:12px"><input id="tn" maxlength="40" required aria-label="${tr("Название команды")}" value="${esc(nm)}"><button class="main" style="flex:none">${tr("Сохранить текущую")}</button></form><p class="mute small">${tr("Сохраняются игроки, мощь, войска и расстановка. Если название уже есть, команда обновится.")}</p>
+  ${a.map((x,i)=>`<div class="tm"><div><b>${esc(x.n)}</b> <span class="mute small">${tr("игроков: {0}",x.s.players.length)}${x.d?", "+esc(x.d):""}</span></div><div class="row"><button data-t="${i}" data-k="p">${tr("Только состав")}</button><button data-t="${i}" data-k="a">${tr("С расстановкой")}</button><button data-t="${i}" data-k="d">${tr("Удалить")}</button></div></div>`).join("")||`<p>${tr("Пока ничего не сохранено.")}</p>`}
+  <div class="foot"><button data-x>${tr("Закрыть")}</button></div>`);
+  dlg.querySelector("form").onsubmit=e=>{e.preventDefault();const n=$("#tn").value.trim();if(!n)return;if(!S.players.length)return toast(tr("Сначала добавь игроков"));
+    const t=new Date(),p=v=>String(v).padStart(2,"0"),x={n,d:`${p(t.getDate())}.${p(t.getMonth()+1)}.${t.getFullYear()}`,s:JSON.parse(JSON.stringify(S))},b=teams(),i=b.findIndex(y=>y.n===n);if(i<0)b.unshift(x);else b[i]=x;
+    if(putTeams(b)){teamsDlg();toast(tr("Команда сохранена: {0}",n))}};
+  dlg.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{const x=a[+b.dataset.t],k=b.dataset.k;if(k!=="d")return loadTeam(x,k==="a");
+    if(!b.dataset.sure){b.dataset.sure=1;b.textContent=tr("Точно удалить?");b.style.borderColor="var(--carn)";return}
+    if(putTeams(a.filter(y=>y!==x)))teamsDlg()})}
+$("#bTeams").onclick=teamsDlg;
 $("#bSave").onclick=()=>{save(new Blob([JSON.stringify(S,null,1)],{type:"application/json"}),fn()+".json")};
 $("#bOpen").onclick=()=>$("#file").click();
 $("#file").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;try{const n=clean(JSON.parse(await f.text()));change(()=>{S=n});U.sel=null;U.ph=0;render();toast(tr("План открыт"))}catch(_){toast(tr("Это не файл плана AOO Planner"))}};
