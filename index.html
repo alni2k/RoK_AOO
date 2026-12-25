@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AOO Planner</title>
+<meta name="claude:search" content="Battle planner for the Ark of Osiris event in Rise of Kingdoms. Place alliance players on an illustrated desert map as rally leaders, rally members, garrison captains or garrison, phase by phase, draw arrows, and copy the plan as text or an image. Works on phone and desktop in English, Russian and Turkish. Also known as an AOO strategy map or alliance assignment board.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="theme-color" content="#101b33">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="AOO Planner">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<style>
+:root{color-scheme:dark;--ink:#101b33;--panel:#182644;--raise:#223355;--line:#34476e;--text:#eef2fa;--mute:#a9b7d3;--turq:#4cc9bd;--carn:#ef7a5f;--gold:#f0bf52;--viol:#bda2ee}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--ink);color:var(--text);font:14px/1.4 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif;display:flex;flex-direction:column}
+button,input,select,textarea{font:inherit;color:inherit}
+button{background:var(--raise);border:1px solid var(--line);border-radius:6px;padding:6px 10px;cursor:pointer;white-space:nowrap}
+button:hover{border-color:var(--mute)}
+button.main{background:var(--turq);color:#06231f;border-color:var(--turq);font-weight:600}
+button[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#2b1c00;font-weight:600}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+input,select,textarea{background:#0f1930;border:1px solid var(--line);border-radius:6px;padding:6px 8px;min-width:0}
+[hidden]{display:none!important}
+header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 12px;background:var(--panel);border-bottom:1px solid var(--line)}
+header .sp{flex:1}
+#side{width:170px}#pwhen{width:178px}#pname{width:160px;font-weight:600}
+.seg{display:flex}.seg button{border-radius:0;margin-left:-1px}.seg button:first-child{border-radius:6px 0 0 6px;margin:0}.seg button:last-child{border-radius:0 6px 6px 0}
+main.wide{grid-template-columns:minmax(0,1fr)!important}main.wide aside{display:none}
+main{flex:1;min-height:0;display:grid;grid-template-columns:264px minmax(0,1fr) 296px}
+aside{background:var(--panel);display:flex;flex-direction:column;min-height:0}
+#left{border-right:1px solid var(--line)}#right{border-left:1px solid var(--line);overflow:auto;padding:12px}
+.tools{padding:10px;display:grid;gap:8px;border-bottom:1px solid var(--line)}
+.row{display:flex;gap:6px}.row>*{flex:1}
+h2{font-size:15px;margin:0}.mute{color:var(--mute)}.small{font-size:12px}
+#roster{flex:1;overflow:auto;padding:6px;min-height:120px}
+.pl{display:flex;align-items:center;gap:6px;padding:0 4px 0 0;border-radius:6px;border:1px solid transparent}
+.pl:hover{background:var(--raise)}.pl.on{border-color:var(--gold)}.pl.bench{opacity:.6}
+.pl .hit{flex:1;min-width:0;background:none;border:0;text-align:left;padding:6px;display:flex;gap:6px;align-items:center;cursor:grab}
+.nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.pw{font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
+.dots{display:flex;gap:3px;flex:none}.dot{width:9px;height:9px;border-radius:3px}
+.ed{background:none;border:0;padding:4px 6px;color:var(--mute)}
+#mid{position:relative;min-width:0;min-height:0;display:flex;flex-direction:column}
+#bar{display:flex;flex-wrap:wrap;gap:8px;padding:8px 10px;align-items:center;border-bottom:1px solid var(--line)}
+#map{flex:1;min-height:0;width:100%;display:block;background:#6d4a28;touch-action:none;cursor:grab;user-select:none}
+#map.arrow{cursor:crosshair}#map [data-b]{cursor:pointer}
+#table{flex:1;overflow:auto;padding:10px}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;vertical-align:top;padding:7px 9px;border-bottom:1px solid var(--line)}th{position:sticky;top:-10px;background:var(--ink)}
+.role{border:1px solid var(--line);border-radius:8px;margin-top:8px;padding:8px;cursor:pointer}
+.role.act{border-color:var(--gold);background:var(--raise)}.role.over{border-color:var(--turq)}
+.role .rh{background:none;border:0;padding:0;width:100%;text-align:left;font-weight:600;display:flex;gap:7px;align-items:center}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.chip{border-radius:5px;padding:2px 2px 2px 8px;display:flex;align-items:center;max-width:100%;font-weight:600}
+.chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip button{background:none;border:0;color:inherit;padding:0 7px;font-size:16px;line-height:1.3}
+#right textarea{width:100%;margin-top:4px;resize:vertical}
+ul.chk{padding:0;list-style:none;margin:8px 0}.chk li{padding:6px 0;border-bottom:1px solid var(--line)}
+dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:10px;width:min(620px,94vw);padding:18px}
+dialog::backdrop{background:#060b18bb}dialog textarea{width:100%}
+dialog .foot{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
+label.f{display:block;margin-top:10px}label.f>input,label.f>select{width:100%;margin-top:3px}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#f4f6fb;color:#101b33;padding:8px 14px;border-radius:8px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.show{opacity:1}
+@media(max-width:940px){body{height:auto}main{display:block}#mid{height:75vh}#roster{max-height:340px}aside{border:0!important}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+#acts{display:contents}#menu,#nav{display:none}
+#png{display:block;width:100%;max-height:60vh;object-fit:contain;margin-top:10px;background:#0f1930}
+@media(max-width:820px),(max-height:500px){
+html,body{height:100dvh;overflow:hidden;overscroll-behavior:none}
+input,select,textarea{font-size:16px}button{min-height:40px}
+header{padding:6px 8px;position:relative;z-index:5}#pname{flex:1;width:0}header .sp{display:none}#menu{display:block}
+#acts{display:none;position:absolute;left:0;right:0;top:100%;padding:10px;background:var(--panel);border-bottom:1px solid var(--line);grid-template-columns:1fr 1fr;gap:8px;max-height:80dvh;overflow:auto;box-shadow:0 14px 30px #0009}
+header.open #acts{display:grid}#acts .sp{display:none}#acts>input,#acts>select{grid-column:1/-1;width:100%}
+#nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--panel);border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
+#nav button{background:none;border:0;color:var(--mute);min-height:44px;padding:4px;overflow:hidden;text-overflow:ellipsis}#nav button[aria-pressed=true]{background:var(--raise);color:var(--gold)}
+main,main.wide{display:flex;flex-direction:column;min-height:0}aside{display:none!important;border:0!important;height:auto}
+#mid{height:auto;flex:1;min-height:0;order:-1}#right{order:0}#left{order:1}.chip button{min-height:30px}#bar{flex-wrap:nowrap;overflow-x:auto;padding:6px 8px;scrollbar-width:none}#bar>*{flex:none}#bWide,#zi,#zo,[data-view],#bar .vs{display:none!important}#zr{border-radius:6px!important}
+[data-tab=team] #mid,[data-tab=check] #mid{display:none}
+[data-tab=team] #left,[data-tab=check] #right{display:flex!important;flex:1;min-height:0}[data-tab=check] #right{display:block!important}
+#roster{max-height:none}
+[data-tab=map].sel #mid{flex:0 0 34dvh}[data-tab=map].sel #right{display:block!important;flex:0 1 auto;max-height:33dvh;padding:8px 10px;border-top:1px solid var(--line)!important}
+[data-tab=map].sel #left{display:flex!important;flex:1;border-top:1px solid var(--line)!important}[data-tab=map].sel .tools{display:none}
+[data-tab=map].sel #roster{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));align-content:start;gap:4px;padding:6px;min-height:0}[data-tab=map].sel .ed{display:none}[data-tab=map].sel .pl{background:var(--raise);min-width:0}
+.sel .info{display:none}.role{margin-top:5px;padding:4px 8px;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}.role .rh{width:auto;min-height:32px}.role .rh .small,.role .hint{display:none}.chips{margin:0}
+#right textarea{height:44px}label.f{margin-top:6px}
+#table{padding:6px}th,td{padding:6px;font-size:13px;min-width:92px}
+dialog{max-height:92dvh;overflow:auto;padding:14px}#toast{bottom:76px;width:max-content;max-width:92vw;text-align:center}}
+@media(max-height:500px) and (min-width:560px){[data-tab=map].sel main{flex-direction:row}[data-tab=map].sel #right{border-top:0!important}[data-tab=map].sel #left{border-top:0!important}[data-tab=map].sel #mid{flex:1 1 40%}[data-tab=map].sel #right{flex:0 0 34%;max-height:none}[data-tab=map].sel #left{flex:0 0 26%}[data-tab=map].sel #roster{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <input id="pname" aria-label="Название плана" placeholder="Название плана" maxlength="60">
+  <select id="lang" aria-label="Language"><option value="en">English</option><option value="ru">Русский</option><option value="tr">Türkçe</option></select>
+  <button id="menu" aria-expanded="false">Меню</button>
+  <div id="acts"><input id="pwhen" type="datetime-local" aria-label="Дата и время боя">
+  <select id="side" aria-label="Наша сторона"><option value="iset">Мы за Исет (слева вверху)</option><option value="seth">Мы за Сета (справа внизу)</option></select>
+  <span class="sp"></span>
+  <button id="undo" title="Ctrl+Z">Отменить</button>
+  <button id="bText" class="main">Текст для чата</button>
+  <button id="bPng">Картинка PNG</button>
+  <button id="bSave">Сохранить файл</button>
+  <button id="bOpen">Открыть</button>
+  <button id="bNew">Новый план</button>
+  </div><input type="file" id="file" accept=".json,application/json" hidden>
+</header>
+<main>
+  <aside id="left">
+    <div class="tools">
+      <div style="display:flex;justify-content:space-between;align-items:baseline"><h2>Игроки</h2><span id="cnt" class="small mute"></span></div>
+      <div class="row"><button id="bAdd">Добавить</button><button id="bBulk">Вставить список</button></div>
+      <input id="q" type="search" placeholder="Поиск по нику" aria-label="Поиск по нику">
+      <div class="row">
+        <select id="flt" aria-label="Фильтр"><option value="all">Все</option><option value="free">Без задачи</option><option value="busy">С задачей</option><option value="bench">Замена</option></select>
+        <select id="srt" aria-label="Сортировка"><option value="power">По силе</option><option value="name">По нику</option><option value="add">По порядку</option></select>
+      </div>
+    </div>
+    <div id="roster"></div>
+  </aside>
+  <section id="mid">
+    <div id="bar">
+      <div class="seg" id="phases"></div>
+      <div class="seg vs"><button data-view="map">Карта</button><button data-view="table">По игрокам</button></div>
+      <button id="bArrow">Стрелки</button>
+      <button id="bCopy">Взять из прошлого этапа</button>
+      <button id="bClear">Очистить этап</button>
+      <div class="seg"><button id="zi" aria-label="Приблизить">+</button><button id="zo" aria-label="Отдалить">−</button><button id="zr">Вся карта</button></div>
+      <button id="bWide" aria-pressed="false">Широкая карта</button>
+    </div>
+    <svg id="map" viewBox="0 0 1600 1226" role="group" aria-label="Карта Ark of Osiris"></svg>
+    <div id="table" hidden></div>
+  </section>
+  <aside id="right"></aside>
+</main>
+<nav id="nav"><button data-tab="map">Карта</button><button data-tab="team">Игроки</button><button data-tab="table">Задачи</button><button data-tab="check">Проверка</button></nav>
+<dialog id="dlg"></dialog>
+<div id="toast" role="status"></div>
+<script>
+"use strict";
+const $=s=>document.querySelector(s), K=1.597, W=1600, H=1226, FONT="Segoe UI, Roboto, Arial, sans-serif";
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const B=[
+["oi1","outpost",356,126,"Аванпост Исет 1","Outpost of Iset 1","İset Karakolu 1"],["oi2","outpost",189,214,"Аванпост Исет 2","Outpost of Iset 2","İset Karakolu 2"],["oi3","outpost",346,234,"Аванпост Исет 3","Outpost of Iset 3","İset Karakolu 3"],
+["ob1","obelisk",542,105,"Обелиск верхний","Obelisk Top","Dikilitaş üst"],["ob2","obelisk",121,318,"Обелиск левый","Obelisk Left","Dikilitaş sol"],["ob3","obelisk",867,342,"Обелиск правый","Obelisk Right","Dikilitaş sağ"],["ob4","obelisk",426,600,"Обелиск нижний","Obelisk Bottom","Dikilitaş alt"],
+["os1","outpost",631,450,"Аванпост Сета 1","Outpost of Seth 1","Seth Karakolu 1"],["os2","outpost",798,446,"Аванпост Сета 2","Outpost of Seth 2","Seth Karakolu 2"],["os3","outpost",634,563,"Аванпост Сета 3","Outpost of Seth 3","Seth Karakolu 3"],
+["da1","altar",552,230,"Алтарь пустыни верхний","Desert Altar Top","Çöl Sunağı üst"],["da2","altar",424,464,"Алтарь пустыни нижний","Desert Altar Bottom","Çöl Sunağı alt"],
+["sa1","altar",828,214,"Небесный алтарь правый","Sky Altar Right","Gökyüzü Sunağı sağ"],["sa2","altar",134,460,"Небесный алтарь левый","Sky Altar Left","Gökyüzü Sunağı sol"],
+["sl1","life",690,122,"Святилище жизни верхнее","Shrine of Life Top","Yaşam Tapınağı üst"],["sl2","life",257,576,"Святилище жизни нижнее","Shrine of Life Bottom","Yaşam Tapınağı alt"],
+["sw1","war",690,316,"Святилище войны правое","Shrine of War Right","Savaş Tapınağı sağ"],["sw2","war",287,366,"Святилище войны левое","Shrine of War Left","Savaş Tapınağı sol"],
+["tmp","temple",485,350,"Храм Осириса","Temple of Osiris","Osiris Tapınağı"]
+].map(([id,t,x,y,ru,en,tr])=>({id,t,x:Math.round((x-11)*K),y:Math.round(y*K),ru,en,tr}));
+const BY=Object.fromEntries(B.map(b=>[b.id,b]));
+const DICT={"Название плана":["Plan name","Plan adı"],
+"Дата и время боя":["Battle date and time","Savaş tarihi ve saati"],
+"Наша сторона":["Our side","Bizim taraf"],
+"Мы за Исет (слева вверху)":["We are Iset (top left)","Biz İset (sol üst)"],
+"Мы за Сета (справа внизу)":["We are Seth (bottom right)","Biz Seth (sağ alt)"],
+"Меню":["Menu","Menü"],
+"Отменить":["Undo","Geri al"],
+"Текст для чата":["Chat text","Sohbet metni"],
+"Картинка PNG":["PNG image","PNG resim"],
+"Сохранить файл":["Save file","Dosyayı kaydet"],
+"Открыть":["Open","Aç"],
+"Новый план":["New plan","Yeni plan"],
+"Игроки":["Players","Oyuncular"],
+"Добавить":["Add","Ekle"],
+"Вставить список":["Paste list","Liste yapıştır"],
+"Поиск по нику":["Search by name","İsimle ara"],
+"Фильтр":["Filter","Filtre"],
+"Сортировка":["Sorting","Sıralama"],
+"Все":["All","Hepsi"],
+"Без задачи":["No task","Görevsiz"],
+"С задачей":["Has a task","Görevli"],
+"Замена":["Substitutes","Yedekler"],
+"По силе":["By power","Güce göre"],
+"По нику":["By name","İsme göre"],
+"По порядку":["As added","Ekleme sırası"],
+"Карта":["Map","Harita"],
+"Задачи":["Tasks","Görevler"],
+"Проверка":["Check","Kontrol"],
+"По игрокам":["By player","Oyuncuya göre"],
+"По зданиям":["By building","Binaya göre"],
+"Стрелки":["Arrows","Oklar"],
+"Взять из прошлого этапа":["Copy previous phase","Önceki aşamadan al"],
+"Очистить этап":["Clear phase","Aşamayı temizle"],
+"Приблизить":["Zoom in","Yakınlaştır"],
+"Отдалить":["Zoom out","Uzaklaştır"],
+"Вся карта":["Whole map","Tüm harita"],
+"Широкая карта":["Wide map","Geniş harita"],
+"Карта Ark of Osiris":["Ark of Osiris map","Ark of Osiris haritası"],
+"основа {0} из 30, замена {1}":["main {0} of 30, subs {1}","asıl {0}/30, yedek {1}"],
+"Без задачи на этом этапе":["No task in this phase","Bu aşamada görevi yok"],
+"Изменить: ":["Edit: ","Düzenle: "],
+"Убрать: ":["Remove: ","Kaldır: "],
+"Никого не найдено.":["Nobody found.","Kimse bulunamadı."],
+"Список пуст. Вставь ники участников, по одному в строке.":["The list is empty. Paste player names, one per line.","Liste boş. Oyuncu adlarını her satıra bir tane olacak şekilde yapıştır."],
+"Показать на примере":["Show an example","Örnek göster"],
+"в ралли нет лидера":["rally has no leader","rallinin lideri yok"],
+"не назначен капитан гарнизона":["no garrison captain","garnizon kaptanı yok"],
+"два капитана гарнизона":["two garrison captains","iki garnizon kaptanı var"],
+"Как расставить":["How to assign","Nasıl yerleştirilir"],
+"Нажми на здание, выбери роль, затем нажимай на ники. На компьютере ник можно перетащить прямо на здание.":["Tap a building, pick a role, then tap player names. On a computer you can also drag a name onto a building.","Bir binaya dokun, rol seç, sonra oyuncu adlarına dokun. Bilgisayarda adı doğrudan binaya sürükleyebilirsin."],
+"Масштаб: колесо мыши или два пальца. Один игрок может стоять в нескольких зданиях разными маршами.":["Zoom with the mouse wheel or two fingers. One player can be in several buildings with different marches.","Fare tekerleği veya iki parmakla yakınlaştır. Bir oyuncu farklı yürüyüşlerle birden fazla binada olabilir."],
+"Проверка этапа {0}":["Phase {0} check","{0}. aşama kontrolü"],
+"Без задачи ({0}): ":["No task ({0}): ","Görevsiz ({0}): "],
+"Все игроки основы расставлены, лидеры назначены.":["All main players are placed and leaders are set.","Tüm asıl oyuncular yerleştirildi, liderler belli."],
+"Появится, когда добавишь игроков.":["Appears once you add players.","Oyuncu ekleyince görünecek."],
+"Закрыть":["Close","Kapat"],
+"Очки: первый захват {0}, удержание {1} в минуту":["Points: first capture {0}, holding {1} per minute","Puan: ilk ele geçirme {0}, tutma dakikada {1}"],
+"Очки: доставка ковчега 3000":["Points: Ark delivery 3000","Puan: Ark teslimi 3000"],
+"Откроется на этапе {0}":["Opens in phase {0}","{0}. aşamada açılır"],
+"Нажми на ник в списке":["Tap a name in the list","Listeden bir ada dokun"],
+"Заметка":["Note","Not"],
+"Например: ралли на 1:30, потом подкрепить обелиск":["For example: rally at 1:30, then reinforce the obelisk","Örnek: 1:30'da ralli, sonra dikilitaşı takviye et"],
+"Игрок":["Player","Oyuncu"],
+"замена":["substitute","yedek"],
+"нет задачи":["no task","görev yok"],
+"Сначала добавь игроков.":["Add players first.","Önce oyuncu ekle."],
+"Сначала выбери здание на карте":["Pick a building on the map first","Önce haritadan bir bina seç"],
+"Тяни по карте, чтобы нарисовать. Нажми на стрелку, чтобы удалить":["Drag on the map to draw. Tap an arrow to delete it","Çizmek için haritada sürükle. Silmek için oka dokun"],
+"Этап {0} скопирован сюда. Вернуть: «Отменить»":["Phase {0} copied here. Use Undo to go back","{0}. aşama buraya kopyalandı. Dönmek için: Geri al"],
+"Этап очищен. Вернуть: «Отменить»":["Phase cleared. Use Undo to go back","Aşama temizlendi. Dönmek için: Geri al"],
+"Новый план, состав сохранён. Вернуть: «Отменить»":["New plan, roster kept. Use Undo to go back","Yeni plan, kadro korundu. Dönmek için: Geri al"],
+"Изменить игрока":["Edit player","Oyuncuyu düzenle"],
+"Новый игрок":["New player","Yeni oyuncu"],
+"Ник":["Name","İsim"],
+"Сила, млн":["Power, millions","Güç, milyon"],
+"Войска":["Troops","Birlikler"],
+"Не указан":["Not set","Belirtilmedi"],
+"Пехота":["Infantry","Piyade"],
+"Конница":["Cavalry","Süvari"],
+"Лучники":["Archers","Okçu"],
+"Смешанный":["Mixed","Karışık"],
+"Пех":["Inf","Piy"],
+"Кон":["Cav","Süv"],
+"Луч":["Arc","Okç"],
+"Микс":["Mix","Kar"],
+"В замене":["Substitute","Yedek"],
+"Удалить игрока":["Delete player","Oyuncuyu sil"],
+"Отмена":["Cancel","Vazgeç"],
+"Сохранить":["Save","Kaydet"],
+"Игрок удалён. Вернуть: «Отменить»":["Player deleted. Use Undo to go back","Oyuncu silindi. Dönmek için: Geri al"],
+"Один ник в строке. Силу в миллионах можно дописать через запятую. После 30 человек остальные попадут в замену.":["One name per line. You can add power in millions after a comma. Everyone past 30 goes to the substitutes.","Her satıra bir isim. Virgülden sonra milyon olarak güç ekleyebilirsin. 30 kişiden sonrası yedeğe gider."],
+"Список игроков":["Player list","Oyuncu listesi"],
+"Добавлено игроков: {0}":["Players added: {0}","Eklenen oyuncu: {0}"],
+"Этап":["Phase","Aşama"],
+"Все этапы":["All phases","Tüm aşamalar"],
+"Группировка":["Grouping","Gruplama"],
+"Язык":["Language","Dil"],
+"Текст плана":["Plan text","Plan metni"],
+"Скопировать":["Copy","Kopyala"],
+"Скопировано":["Copied","Kopyalandı"],
+"Выдели и скопируй вручную":["Select and copy manually","Seçip elle kopyala"],
+"Нет назначений":["No assignments","Atama yok"],
+"наш лагерь":["our camp","bizim kamp"],
+"противник":["enemy","düşman"],
+"Исет":["Iset","İset"],
+"Сет":["Seth","Seth"],
+"Картинка этапа {0}":["Phase {0} image","{0}. aşama resmi"],
+"На телефоне можно удерживать картинку, чтобы сохранить или отправить.":["On a phone, press and hold the image to save or share it.","Telefonda kaydetmek veya paylaşmak için resme basılı tut."],
+"Скачать":["Download","İndir"],
+"Не получилось создать картинку":["Could not create the image","Resim oluşturulamadı"],
+"Файл сохранён":["File saved","Dosya kaydedildi"],
+"Здесь сохранить файл нельзя. Открой программу из файла":["Saving is not available here. Open the app from its file","Burada dosya kaydedilemiyor. Uygulamayı dosyasından aç"],
+"План открыт":["Plan opened","Plan açıldı"],
+"Это не файл плана AOO Planner":["This is not an AOO Planner file","Bu bir AOO Planner dosyası değil"],
+"Ралли сразу после старта":["Rally right after the start","Başlar başlamaz ralli"]};
+const LG=["en","ru","tr"];
+const tr=(k,...a)=>{const d=DICT[k],i=LG.indexOf(U.lang);return ((i===1||!d)?k:d[i?1:0]).replace(/\{(\d)\}/g,(m,n)=>a[n])};
+const inL=(L,f)=>{const o=U.lang;U.lang=L;try{return f()}finally{U.lang=o}};
+const PTS={outpost:[80,30],obelisk:[100,20],life:[400,80],war:[400,80],altar:[750,150]};
+const OPEN={outpost:0,obelisk:0,life:1,war:1,altar:1,temple:2};
+const R={rl:{ru:"Лидер ралли",en:"Rally leader",tr:"Ralli lideri",bg:"#a8321f",fg:"#ffffff",c:0},rj:{ru:"Участники ралли",en:"Rally members",tr:"Ralli üyeleri",bg:"#f8dbd1",fg:"#6b1d10",c:0},
+gl:{ru:"Капитан гарнизона",en:"Garrison captain",tr:"Garnizon kaptanı",bg:"#0c625d",fg:"#ffffff",c:1},gj:{ru:"Гарнизон",en:"Garrison",tr:"Garnizon",bg:"#cfece8",fg:"#07413d",c:1},
+fd:{ru:"Поле и эскорт",en:"Field / escort",tr:"Saha / eskort",bg:"#e8dcf8",fg:"#43256b",c:1}};
+const RK=Object.keys(R), PH={ru:["Обелиски и аванпосты","Алтари и святилища","Ковчег"],en:["Obelisks and outposts","Altars and shrines","The Ark"],tr:["Dikilitaşlar ve karakollar","Sunaklar ve tapınaklar","Ark"]};
+const TYPES={"":"Не указан",inf:"Пехота",cav:"Конница",arc:"Лучники",mix:"Смешанный"}, TS={inf:"Пех",cav:"Кон",arc:"Луч",mix:"Микс"};
+const LS="aoo-planner-v1";
+const blank=()=>({v:1,name:"",when:"",side:"iset",lang:"ru",players:[],ph:[0,1,2].map(()=>({a:{},n:{},r:[]}))});
+let S=blank(), hist=[], tmr;
+const mob=()=>matchMedia("(max-width:820px),(max-height:500px)").matches;
+const U={lang:"ru",tab:"map",z:0,cx:W/2,cy:H/2,home:true,ph:0,sel:null,role:"rl",view:"map",arrow:false,vb:[0,0,W,H]};
+const uid=()=>"p"+Math.random().toString(36).slice(2,9);
+const str=(v,n)=>typeof v==="string"?v.slice(0,n):"";
+function clean(o){ // приводит загруженный файл к корректному виду
+  if(!o||typeof o!=="object"||!Array.isArray(o.players)||!Array.isArray(o.ph))throw 0;
+  const s=blank();s.name=str(o.name,60);s.when=str(o.when,20);s.side=o.side==="seth"?"seth":"iset";s.lang=o.lang==="en"?"en":"ru";
+  const ids=new Map();
+  o.players.slice(0,300).forEach(p=>{if(!p||!str(p.name,40).trim()||ids.has(p.id))return;const id=uid();ids.set(p.id,id);
+    s.players.push({id,name:str(p.name,40).trim(),power:Number.isFinite(p.power)&&p.power>0?p.power:null,type:TS[p.type]?p.type:"",bench:!!p.bench})});
+  s.ph.forEach((d,i)=>{const q=o.ph[i]||{};B.forEach(b=>{
+    const l=q.a&&Array.isArray(q.a[b.id])?q.a[b.id].filter(e=>Array.isArray(e)&&ids.has(e[0])&&R[e[1]]).map(e=>[ids.get(e[0]),e[1]]):[];
+    if(l.length)d.a[b.id]=l;const n=q.n?str(q.n[b.id],500):"";if(n)d.n[b.id]=n});
+    if(Array.isArray(q.r))d.r=q.r.filter(a=>Array.isArray(a)&&a.length===4&&a.every(Number.isFinite)).slice(0,200)});
+  return s}
+try{const t=localStorage.getItem(LS);if(t)S=clean(JSON.parse(t))}catch(e){}
+try{const l=localStorage.getItem(LS+"-lang")||S.players.length&&S.lang||(navigator.language||"en").slice(0,2);U.lang=LG.includes(l)?l:/^(uk|be|kk)$/.test(l)?"ru":"en"}catch(e){}
+/* перевод постоянных надписей */
+const STAT=[];document.querySelectorAll("header *,main *,nav *").forEach(e=>{if(e.closest("#lang"))return;for(const a of ["placeholder","aria-label"])if(DICT[e.getAttribute(a)])STAT.push([e,a,e.getAttribute(a)]);if(!e.children.length&&DICT[e.textContent.trim()])STAT.push([e,"",e.textContent.trim()])});
+STAT.push([document.querySelector("#map"),"aria-label","Карта Ark of Osiris"]);
+function tstat(){document.documentElement.lang=U.lang;$("#lang").value=U.lang;STAT.forEach(([e,a,k])=>a?e.setAttribute(a,tr(k)):e.textContent=tr(k))}
+function store(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
+function change(f){const before=JSON.stringify(S);f();if(JSON.stringify(S)===before)return;hist.push(before);if(hist.length>80)hist.shift();store();render()}
+function undo(){if(!hist.length)return;S=JSON.parse(hist.pop());store();render()}
+function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("show");clearTimeout(tmr);tmr=setTimeout(()=>e.classList.remove("show"),2400)}
+const P=id=>S.players.find(p=>p.id===id), cur=()=>S.ph[U.ph], bn=(b,l=U.lang)=>b[l];
+const list=(bid,ph=U.ph)=>S.ph[ph].a[bid]||[];
+const tasks=(pid,ph=U.ph)=>B.flatMap(b=>list(b.id,ph).filter(e=>e[0]===pid).map(e=>({b,r:e[1]})));
+function drop(d,bid,pid){const l=(d.a[bid]||[]).filter(e=>e[0]!==pid);if(l.length)d.a[bid]=l;else delete d.a[bid]}
+function assign(pid,bid,role,toggle){change(()=>{const d=cur(),old=list(bid).find(e=>e[0]===pid);
+  if(old&&old[1]===role){if(toggle)drop(d,bid,pid);return}
+  drop(d,bid,pid);(d.a[bid]=d.a[bid]||[]).push([pid,role])})}
+const sorted=l=>l.slice().sort((a,b)=>RK.indexOf(a[1])-RK.indexOf(b[1]));
+
+/* ---------- карта ---------- */
+const mc=document.createElement("canvas").getContext("2d");
+function tw(t,s,b){mc.font=(b?"600 ":"")+s+"px "+FONT;return mc.measureText(t).width}
+function cut(t,w,s,b){if(tw(t,s,b)<=w)return t;const a=[...t];while(a.length&&tw(a.join("")+"…",s,b)>w)a.pop();return a.join("")+"…"}
+const T=(x,y,s,fill,t,o="")=>`<text x="${x}" y="${y}" font-size="${s}" fill="${fill}" font-family="${FONT}" ${o}>${esc(t)}</text>`;
+/* объёмные здания: усечённая пирамида с освещением слева */
+const SAND=["#f6e6c3","#b88d58","#fff6df"],GOLD=["#ffd86b","#b97a16","#fff0b0"];
+function fr(y,a,b,h,c=SAND,x=0){const Y=y-a/2,t=Y-h,p=(...q)=>q.map(v=>v.map(n=>+n.toFixed(1)).join(" ")).join("L"),k='stroke="#5d3f1d" stroke-width="1" stroke-linejoin="round"';
+  return `<path d="M${p([x-a,Y],[x,Y+a/2],[x,t+b/2],[x-b,t])}Z" fill="${c[0]}" ${k}/><path d="M${p([x+a,Y],[x,Y+a/2],[x,t+b/2],[x+b,t])}Z" fill="${c[1]}" ${k}/>`+(b?`<path d="M${p([x-b,t],[x,t+b/2],[x+b,t],[x,t-b/2])}Z" fill="${c[2]}" ${k}/>`:"")}
+const shade=w=>`<ellipse cx="${w*.45}" cy="16" rx="${w*1.25}" ry="${w*.5}" fill="#3b210a" fill-opacity=".34"/>`;
+const flame=y=>`<circle cy="${y}" r="19" fill="#ffb13b" fill-opacity=".35"/><path d="M0 ${y-19}C12 ${y-5} 11 ${y+9} 0 ${y+11}C-11 ${y+9} -12 ${y-5} 0 ${y-19}Z" fill="#f0641e"/><path d="M0 ${y-8}C6 ${y} 6 ${y+8} 0 ${y+9}C-6 ${y+8} -6 ${y} 0 ${y-8}Z" fill="#ffe27a"/>`;
+const ICON={
+obelisk:shade(24)+fr(28,24,24,6)+fr(20,15,14,5)+fr(12,10,6.5,52)+fr(-46.5,6.5,0,11,GOLD)+'<path d="M-5 2v-9M-5 -13v-7M-4.500 -26v-7" stroke="#a37a45" stroke-width="2.200"/>',
+outpost:shade(28)+fr(30,28,28,5)+fr(24,22,19,32)+fr(-8,24,24,7)+[[-8,0],[-14,-17],[-14,17],[-20,0]].map(q=>fr(q[0]-2-(q[0]===-20?9:q[0]===-14?2.500:0),6,6,7,SAND,q[1])).sort(()=>0).reverse().join("")+'<path d="M-14 19v-13q3 -6 7 -2v13Z" fill="#4a2c10"/><path d="M0 -38V-64" stroke="#5d3f1d" stroke-width="2.500"/><path d="M1 -64 21 -58 1 -50Z" fill="#c9442c" stroke="#6b1d10"/>',
+altar:shade(38)+fr(32,38,38,7)+fr(21,28,28,7)+fr(10,18,18,9)+fr(-2,9,13,7,GOLD)+flame(-28),
+life:shade(30)+fr(30,30,30,7)+fr(20,20,20,6)+'<path d="M0 -26C-15 -38 -10 -56 0 -56S15 -38 0 -26ZM0 -26V5M-15 -20H15" fill="none" stroke="#5a3a08" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M0 -26C-15 -38 -10 -56 0 -56S15 -38 0 -26ZM0 -26V5M-15 -20H15" fill="none" stroke="#5fd9c8" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>',
+war:shade(30)+fr(30,30,30,7)+fr(20,20,20,6)+[1,-1].map(d=>`<g transform="translate(0 -22) scale(${d} 1) rotate(38)"><path d="M-3.500 12V-28L0 -36 3.500 -28V12Z" fill="#eef3f7" stroke="#4a3216" stroke-width="1.500"/><path d="M0 -32V12" stroke="#9aa9b5" stroke-width="1.500"/><path d="M-10 12H10V16H-10Z" fill="#f0bf52" stroke="#4a3216" stroke-width="1.200"/><path d="M-2.500 16H2.500V27H-2.500Z" fill="#a8321f" stroke="#4a3216" stroke-width="1.200"/></g>`).join(""),
+temple:'<ellipse rx="92" ry="54" cy="2" fill="#ffd45e" fill-opacity=".3"/>'+shade(54)+fr(38,58,58,7,SAND)+fr(26,48,0,62,GOLD)+'<path d="M-36 -2 0 16 36 -2M-24 -20 0 -8 24 -20" fill="none" stroke="#8a5a10" stroke-opacity=".5" stroke-width="1.500"/><circle cy="-61" r="13" fill="#fff3b8" fill-opacity=".55"/><circle cy="-61" r="5" fill="#fffbe6"/>'};
+/* рельеф пустыни рисуется один раз */
+const RIDGES=[[770,468,975,575,40],[555,552,765,685,40]],CAMPS=[[212,138,170,100],[1378,1014,170,100]];
+function terrain(){
+  const w=1000,h=766,q=W/w,N=256,pm=new Float32Array(N*N);let sd=7;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;for(let i=0;i<N*N;i++)pm[i]=rnd();
+  const vn=(x,y)=>{const a=Math.floor(x),b=Math.floor(y);let u=x-a,v=y-b;u=u*u*(3-2*u);v=v*v*(3-2*v);const g=(i,k)=>pm[((k&255)<<8)|(i&255)];return (g(a,b)*(1-u)+g(a+1,b)*u)*(1-v)+(g(a,b+1)*(1-u)+g(a+1,b+1)*u)*v};
+  const fb=(x,y,o)=>{let s=0,a=.5;while(o--){s+=a*vn(x,y);x=x*2.03+17;y=y*2.03+31;a*=.5}return s};
+  const ht=new Float32Array(w*h),rk=new Float32Array(w*h);
+  for(let j=0;j<h;j++)for(let i=0;i<w;i++){const x=i*q,y=j*q,n=fb(x/60+200,y/60+90,4);
+    const wp=fb(x/210,y/210,3)*9,du=Math.pow(.5+.5*Math.sin((x*.55+y)/62+wp),2);
+    let z=fb(x/330+40,y/330,3)*46+du*11+n*5,k=0;
+    for(const [a,b,c,d,s] of RIDGES){const L=(c-a)**2+(d-b)**2,t=Math.max(0,Math.min(1,((x-a)*(c-a)+(y-b)*(d-b))/L)),D=Math.hypot(x-a-t*(c-a),y-b-t*(d-b));k=Math.max(k,1-D/(s*Math.max(.25,(fb(x/75+9,y/75,3)-.18)*3.1)))}
+    for(const [a,b,c,d] of CAMPS){const e=Math.hypot((x-a)/c,(y-b)/d);k=Math.max(k,(1-Math.abs(e-1)/(.17*(.5+n)))*.62)}
+    k=Math.max(0,k);rk[j*w+i]=k;if(k>0)z+=Math.pow(k,.85)*(30+95*Math.abs(fb(x/34,y/34,4)-.47)*2.4+34*fb(x/16,y/16,2));ht[j*w+i]=z}
+  const c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d"),im=x.createImageData(w,h),o=im.data;
+  for(let j=0;j<h;j++)for(let i=0;i<w;i++){const p=j*w+i,l=ht[p-(i?1:0)],r=ht[p+(i<w-1?1:0)],u=ht[p-(j?w:0)],d=ht[p+(j<h-1?w:0)];
+    const lt=Math.max(.45,Math.min(1.38,1+((r-l)*.75+(d-u)*.75)*.055)),k=Math.min(1,rk[p]*3),g=(pm[(i*7+j*131)&65535]-.5)*7,m=Math.min(1,Math.max(0,(ht[p]-14)/40));
+    const vg=1-.28*Math.pow(Math.hypot((i/w-.5)*1.25,(j/h-.5)*1.25),2.6)*2;
+    const s=[214+16*m,170+20*m,108+24*m],q2=[158,108,66];
+    for(let t=0;t<3;t++)o[p*4+t]=((s[t]*(1-k)+q2[t]*k)*lt+g)*vg;o[p*4+3]=255}
+  x.putImageData(im,0,0);
+  const C=document.createElement("canvas");C.width=2000;C.height=Math.round(H*1.25);const v=C.getContext("2d");v.imageSmoothingQuality="high";v.drawImage(c,0,0,C.width,C.height);v.scale(1.25,1.25);
+  const poly=(f,...a)=>{v.beginPath();a.forEach((e,i)=>i?v.lineTo(...e):v.moveTo(...e));v.closePath();v.fillStyle=f;v.fill()};
+  const box=(X,Y,a,hh)=>{v.fillStyle="rgba(50,26,6,.35)";v.beginPath();v.ellipse(X+a*.8,Y-a*.2,a*1.5,a*.6,0,0,7);v.fill();poly("#ecd3a0",[X-a,Y-a/2],[X,Y],[X,Y-hh],[X-a,Y-a/2-hh]);poly("#99683a",[X+a,Y-a/2],[X,Y],[X,Y-hh],[X+a,Y-a/2-hh]);poly("#fdebc2",[X-a,Y-a/2-hh],[X,Y-hh],[X+a,Y-a/2-hh],[X,Y-a-hh])};
+  for(const [a,b,rx,ry] of CAMPS){const l=[];for(let i=0;i<14;i++){const t=i/14*6.283+.2;l.push([a+rx*Math.cos(t),b+ry*Math.sin(t),i%2])}l.sort((m,n)=>m[1]-n[1]).forEach(e=>box(e[0],e[1]+8,e[2]?9:13,e[2]?14:28))}
+  const free=(X,Y,d)=>X>30&&Y>50&&X<W-30&&Y<H-25&&B.every(b=>Math.abs(b.x-X)>85+d||Math.abs(b.y-Y)>75+d)&&CAMPS.every(e=>Math.hypot((X-e[0])/(e[2]+50),(Y-e[1])/(e[3]+45))>1)&&rk[Math.min(h-1,Y/q|0)*w+Math.min(w-1,X/q|0)]<.05;
+  const palm=(X,Y,k)=>{v.save();v.translate(X,Y);v.scale(k,k);v.fillStyle="rgba(50,26,6,.32)";v.beginPath();v.ellipse(14,1,20,6,0,0,7);v.fill();v.lineCap="round";v.strokeStyle="#6e4a24";v.lineWidth=4;v.beginPath();v.moveTo(0,0);v.quadraticCurveTo(5,-15,1,-30);v.stroke();
+    for(let i=0;i<8;i++){const t=i/8*6.283;v.strokeStyle=i%2?"#3f6b2e":"#5f8f3c";v.lineWidth=3.6;v.beginPath();v.moveTo(1,-30);v.quadraticCurveTo(1+Math.cos(t)*11,-41+Math.sin(t)*5,1+Math.cos(t)*20,-28+Math.sin(t)*9);v.stroke()}v.restore()};
+  const it=[];for(let i=0;i<900&&it.length<44;i++){const X=rnd()*W,Y=rnd()*H;if(free(X,Y,0)&&it.every(e=>Math.hypot(e[0]-X,e[1]-Y)>48))it.push([X,Y,rnd()])}
+  it.sort((m,n)=>m[1]-n[1]).forEach(([X,Y,t])=>{if(t<.62){palm(X,Y,.8+t*.6);if(t<.3)palm(X+17,Y+7,.65)}else if(t<.84){box(X,Y,6,20+t*12);box(X+22,Y+6,6,9);box(X-20,Y+9,7,6)}else{v.fillStyle="#8d633a";v.beginPath();v.ellipse(X,Y,13,7,.2,0,7);v.fill();v.fillStyle="#d9b47c";v.beginPath();v.ellipse(X-3,Y-3,9,4,.2,0,7);v.fill()}});
+  return C.toDataURL("image/jpeg",.9)}
+let BG="";const bgImg=()=>BG||(BG=terrain());
+function arrowSvg(a,i){const [x,y,u,v]=a,n=Math.atan2(v-y,u-x),L=30,h=(d)=>`${u-L*Math.cos(n+d)} ${v-L*Math.sin(n+d)}`,ex=u-18*Math.cos(n),ey=v-18*Math.sin(n);
+  return `<g data-ar="${i}"><path d="M${x} ${y}L${ex} ${ey}" stroke="#fff" stroke-width="13" stroke-linecap="round" opacity=".8"/><path d="M${x} ${y}L${ex} ${ey}" stroke="#1f55c4" stroke-width="7" stroke-linecap="round"/><path d="M${u} ${v}L${h(.5)}L${h(-.5)}Z" fill="#1f55c4" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></g>`}
+const short=b=>b.t==="outpost"||b.t==="temple"?bn(b):bn(b).replace(/ \S+$/,"");
+const MC={rl:"#d23a20",rj:"#7d2114",gl:"#00857b",gj:"#0a4a47",fd:"#59358f"};
+const over=(a,b)=>Math.max(0,Math.min(a[0]+a[2],b[0]+b[2])-Math.max(a[0],b[0]))*Math.max(0,Math.min(a[1]+a[3],b[1]+b[3])-Math.max(a[1],b[1]));
+/* размещение карточек с никами на свободных местах */
+function layout(ph,fs){
+  const lf=Math.min(22,fs*.86),lab={},obs=[];
+  for(const b of B){const w=tw(short(b),lf,1)+16,h=lf*1.4,big=b.t==="temple";lab[b.id]=[b.x-w/2,b.y+(big?42:35),w,h];
+    obs.push([[b.x-(big?52:36),b.y-(big?66:60),big?104:72,big?104:94],3,b.id],[lab[b.id],5,b.id])}
+  obs.push([[14,H-172,250,160],2,""]);for(const c of CAMPS)obs.push([[c[0]-95,c[1]-40,190,75],2,""]);
+  const cards=[],rh=fs*1.32;
+  for(const b of B){const l=sorted(list(b.id,ph)).filter(e=>P(e[0]));if(!l.length)continue;
+    const grp=[l.filter(e=>e[1][0]==="r"),l.filter(e=>e[1][0]==="g"),l.filter(e=>e[1]==="fd")].filter(x=>x.length);
+    const cells=c=>c.map(e=>{const lead=e[1]==="rl"||e[1]==="gl",t=cut((lead?"★ ":"")+P(e[0]).name,fs*11,fs,1);return {t,r:e[1],w:tw(t,fs,1)+fs*.8}});
+    const shapes=[];for(const per of [3,5,8,30])for(const st of [0,1]){let cols=[];
+      if(st)cols=[grp.flatMap(cells)];else grp.forEach(x=>{const c=cells(x);for(let i=0;i<c.length;i+=per)cols.push(c.slice(i,i+per))});
+      if(st&&cols[0].length>per)continue;
+      const ws=cols.map(c=>Math.max(...c.map(e=>e.w)));shapes.push({cols,ws,w:ws.reduce((a,c)=>a+c+3,-3)+6,h:Math.max(...cols.map(c=>c.length))*rh+6})}
+    cards.push({b,n:l.length,shapes})}
+  cards.sort((a,c)=>c.n-a.n);let bad=0;
+  for(const c of cards){const L=lab[c.b.id],bx=[L[0],c.b.y-50,L[2],L[1]+L[3]-c.b.y+50];let best=null;
+    for(const s of c.shapes)for(let dy=-14;dy<=14;dy++)for(let dx=-13;dx<=13;dx++){
+      let x=c.b.x-s.w/2+dx*30,y=dy===0?L[1]+L[3]+3:dy>0?L[1]+L[3]+3+dy*26:c.b.y+20-s.h/2+(dy+7)*26;
+      x=Math.max(4,Math.min(W-s.w-4,x));y=Math.max(4,Math.min(H-s.h-4,y));const R0=[x,y,s.w,s.h];let ov=0;
+      for(const o of obs)ov+=over(R0,o[0])*o[1];
+      const gx=Math.max(0,bx[0]-x-s.w,x-bx[0]-bx[2]),gy=Math.max(0,bx[1]-y-s.h,y-bx[1]-bx[3]),cost=ov*4+Math.hypot(gx,gy)*30+Math.abs(x+s.w/2-c.b.x)*3+(y<c.b.y?250:0)+s.w*1.2;
+      if(!best||cost<best.cost)best={cost,ov,R0,s,gap:Math.hypot(gx,gy)}}
+    Object.assign(c,best);bad+=best.ov;obs.push([best.R0,6,c.b.id])}
+  return {cards,lab,lf,rh,fs,bad}}
+function fit(ph,fs){let r=layout(ph,fs);for(let i=0;i<3&&r.bad>500;i++){const n=layout(ph,fs*=.9);if(n.bad<r.bad)r=n}return r}
+function mapSvg(ph,exp){
+  const i=S.side==="iset",sc=exp?.7:U.z||.6,Y=fit(ph,Math.max(9,Math.min(sc<.4?34:27,13.5/sc)));
+  const halo='text-anchor="middle" font-weight="700" stroke="#2b1505" stroke-opacity=".75" stroke-width="6" paint-order="stroke" stroke-linejoin="round"';
+  const camp=(c,mine,n)=>`<ellipse cx="${c[0]}" cy="${c[1]}" rx="${c[2]-22}" ry="${c[3]-20}" fill="${mine?"#00a497":"#d23a20"}" fill-opacity=".3"/>`+T(c[0],c[1]-3,32,"#fff",n,halo)+T(c[0],c[1]+25,21,mine?"#a9fff3":"#ffd0c4",tr(mine?"наш лагерь":"противник"),halo);
+  let o=camp(CAMPS[0],i,tr("Исет"))+camp(CAMPS[1],!i,tr("Сет"))+S.ph[ph].r.map(arrowSvg).join("");
+  for(const c of Y.cards)if(c.gap>10){const [x,y,w,h]=c.R0,u=Math.max(x,Math.min(x+w,c.b.x)),v=Math.max(y,Math.min(y+h,c.b.y+10)),d=`M${c.b.x} ${c.b.y+10}L${u} ${v}`;o+=`<path d="${d}" stroke="#2b1505" stroke-width="7" stroke-opacity=".55"/><path d="${d}" stroke="#fff" stroke-width="3"/>`}
+  for(const b of B){const l=list(b.id,ph),lock=OPEN[b.t]>ph,sel=!exp&&U.sel===b.id,L=Y.lab[b.id],big=b.t==="temple";
+    let g=`<rect x="-44" y="-62" width="88" height="100" fill="#000" fill-opacity="0"/>`;
+    const ral=l.some(e=>e[1][0]==="r"),gar=l.some(e=>e[1][0]==="g");
+    if(ral||gar||sel)g+=`<ellipse cy="12" rx="${big?78:52}" ry="${big?44:29}" fill="${sel?"#f0bf52":ral?"#d23a20":"#00a497"}" fill-opacity=".45" stroke="${sel?"#fff":ral?"#d23a20":"#00a497"}" stroke-width="4"/>`;
+    g+=`<g ${lock?'opacity=".62"':""}>${ICON[b.t]}</g>`;
+    if(S.ph[ph].n[b.id])g+=`<circle cx="36" cy="-36" r="13" fill="#1f55c4" stroke="#fff" stroke-width="2.5"/>`+T(36,-29,19,"#fff","i",'text-anchor="middle" font-weight="700"');
+    o+=`<g class="bld" data-b="${b.id}" ${exp?"":`tabindex="0" role="button" aria-label="${esc(bn(b))}"`}><g transform="translate(${b.x} ${b.y})">${g}</g><rect x="${L[0]}" y="${L[1]}" width="${L[2]}" height="${L[3]}" rx="5" fill="${sel?"#f0bf52":"#22140a"}" fill-opacity=".9"/>${T(b.x,L[1]+L[3]*.74,Y.lf,sel?"#2b1c00":"#ffe9bd",short(b),'text-anchor="middle" font-weight="600"')}</g>`}
+  for(const c of Y.cards){const [x,y,w,h]=c.R0;let X=x+3,g=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="7" fill="#1a0f06" stroke="#ffe9bd" stroke-width="1.5"/>`;
+    c.s.cols.forEach((col,ci)=>{col.forEach((e,k)=>{const yy=y+3+k*Y.rh;g+=`<rect x="${X}" y="${yy}" width="${c.s.ws[ci]}" height="${Y.rh-2}" rx="4" fill="${MC[e.r]}"/>`+T(X+Y.fs*.4,yy+Y.rh*.72,Y.fs,"#fff",e.t,'font-weight="600"')});X+=c.s.ws[ci]+3});
+    o+=`<g data-b="${c.b.id}">${g}</g>`}
+  o+=`<rect x="14" y="${H-172}" width="250" height="160" rx="9" fill="#1a0f06" fill-opacity=".8"/>`+RK.map((r,k)=>`<rect x="26" y="${H-161+k*28.500}" width="24" height="20" rx="4" fill="${MC[r]}"/>`+(r==="rl"||r==="gl"?T(38,H-145+k*28.500,16,"#fff","★",'text-anchor="middle"'):"")+T(60,H-144+k*28.500,19,"#fff",R[r][U.lang])).join("");
+  return o}
+
+/* ---------- отрисовка ---------- */
+/* пока кнопка мыши нажата, список не перестраиваем: иначе клик сразу после ввода текста потеряется */
+let down=false,late=false;
+document.addEventListener("pointerdown",()=>{down=true},true);
+["pointerup","pointercancel","dragend"].forEach(t=>document.addEventListener(t,()=>{down=false;if(late)setTimeout(()=>{if(late)render()},0)},true));
+function render(){
+  if(down){late=true;return}late=false;
+  for(const [id,k] of [["#pname","name"],["#pwhen","when"],["#side","side"]])if($(id).value!==S[k])$(id).value=S[k];
+  $("#undo").disabled=!hist.length;
+  document.body.dataset.tab=U.tab;document.body.classList.toggle("sel",!!U.sel);
+  document.querySelectorAll("[data-tab]:not(body)").forEach(b=>b.setAttribute("aria-pressed",b.dataset.tab===U.tab));
+  $("#phases").innerHTML=PH[U.lang].map((p,i)=>`<button data-ph="${i}" aria-pressed="${U.ph===i}">${i+1}. ${p}</button>`).join("");
+  document.querySelectorAll("[data-view]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.view===U.view));
+  const m=U.view==="map";$("#map").toggleAttribute("hidden",!m);$("#table").hidden=m;
+  ["#bArrow","#zi","#zo","#zr"].forEach(s=>$(s).hidden=!m);
+  $("#bArrow").setAttribute("aria-pressed",U.arrow);$("#map").classList.toggle("arrow",U.arrow);
+  $("#bCopy").disabled=U.ph===0;
+  if(m){if(!$("#lay"))$("#map").innerHTML=`<image width="${W}" height="${H}" preserveAspectRatio="none" href="${bgImg()}"/><g id="lay"></g>`;view();drawMap()}else renderTable();
+  renderRoster();renderRight()}
+function drawMap(){if(U.view==="map"&&$("#lay"))$("#lay").innerHTML=mapSvg(U.ph)}
+function renderRoster(){
+  const main=S.players.filter(p=>!p.bench).length,q=$("#q").value.trim().toLowerCase(),f=$("#flt").value,s=$("#srt").value;
+  $("#cnt").textContent=tr("основа {0} из 30, замена {1}",main,S.players.length-main);$("#cnt").style.color=main>30?"var(--carn)":"";
+  let l=S.players.filter(p=>p.name.toLowerCase().includes(q)).filter(p=>f==="all"||(f==="bench"?p.bench:f==="free"?!p.bench&&!tasks(p.id).length:tasks(p.id).length));
+  if(s==="power")l.sort((a,b)=>(b.power||0)-(a.power||0));if(s==="name")l.sort((a,b)=>a.name.localeCompare(b.name));
+  l.sort((a,b)=>a.bench-b.bench);
+  const box=$("#roster"),st=box.scrollTop;
+  box.innerHTML=l.map(p=>{const t=tasks(p.id),on=U.sel&&t.some(x=>x.b.id===U.sel);
+    return `<div class="pl ${on?"on":""} ${p.bench?"bench":""}"><button class="hit" draggable="true" data-p="${p.id}" title="${esc(t.map(x=>bn(x.b)+": "+R[x.r][U.lang]).join("\n")||tr("Без задачи на этом этапе"))}"><span class="nm">${esc(p.name)}</span><span class="dots">${t.map(x=>`<i class="dot" style="background:${{rl:"#ff6a4a",rj:"#c9604c",gl:"#2fd6c6",gj:"#3a918a",fd:"#a583e6"}[x.r]}"></i>`).join("")}</span><span class="pw">${[tr(TS[p.type]||""),p.power?p.power+"M":""].filter(Boolean).join(" ")}</span></button><button class="ed" data-ed="${p.id}" aria-label="${tr("Изменить: ")}${esc(p.name)}">✎</button></div>`}).join("")
+    ||(S.players.length?`<p class="mute" style="padding:8px">${tr("Никого не найдено.")}</p>`:`<div style="padding:8px"><p>${tr("Список пуст. Вставь ники участников, по одному в строке.")}</p><button data-demo>${tr("Показать на примере")}</button></div>`);
+  box.scrollTop=st}
+const chip=(pid,r,x)=>`<div class="chip" style="background:${MC[r]};color:#fff;${x?"":"padding-right:8px"}"><span>${esc(P(pid).name)}</span>${x?`<button data-rm="${pid}" aria-label="${tr("Убрать: ")}${esc(P(pid).name)}">×</button>`:""}</div>`;
+function renderRight(){
+  const e=$("#right"),st=e.scrollTop;
+  if(!U.sel){
+    const w=[];B.forEach(b=>{const l=list(b.id),h=r=>l.some(x=>x[1]===r);
+      if(h("rj")&&!h("rl"))w.push([b.id,tr("в ралли нет лидера")]);if(h("gj")&&!h("gl"))w.push([b.id,tr("не назначен капитан гарнизона")]);
+      if(l.filter(x=>x[1]==="gl").length>1)w.push([b.id,tr("два капитана гарнизона")])});
+    const free=S.players.filter(p=>!p.bench&&!tasks(p.id).length);
+    e.innerHTML=`<h2>${tr("Как расставить")}</h2><p>${tr("Нажми на здание, выбери роль, затем нажимай на ники. На компьютере ник можно перетащить прямо на здание.")}</p><p class="mute">${tr("Масштаб: колесо мыши или два пальца. Один игрок может стоять в нескольких зданиях разными маршами.")}</p>
+    <h2 style="margin-top:18px">${tr("Проверка этапа {0}",U.ph+1)}</h2>${S.players.length?`<ul class="chk">${w.map(x=>`<li><button data-go="${x[0]}">${esc(bn(BY[x[0]]))}</button> ${x[1]}</li>`).join("")}${free.length?`<li>${tr("Без задачи ({0}): ",free.length)}${free.map(p=>esc(p.name)).join(", ")}</li>`:""}${!w.length&&!free.length?`<li>${tr("Все игроки основы расставлены, лидеры назначены.")}</li>`:""}</ul>`:`<p class="mute">${tr("Появится, когда добавишь игроков.")}</p>`}`;
+    return}
+  const b=BY[U.sel],l=list(b.id);
+  e.innerHTML=`<div style="display:flex;justify-content:space-between;gap:8px;align-items:start"><h2>${esc(bn(b))}</h2><button data-close aria-label="${tr("Закрыть")}">×</button></div>
+  <div class="small mute info">${U.lang==="en"?"":esc(bn(b,"en"))+"<br>"}${PTS[b.t]?tr("Очки: первый захват {0}, удержание {1} в минуту",...PTS[b.t]):tr("Очки: доставка ковчега 3000")}${OPEN[b.t]>U.ph?`<br><span style="color:var(--gold)">${tr("Откроется на этапе {0}",OPEN[b.t]+1)}</span>`:""}</div>
+  ${RK.map((r,i)=>`<div class="role ${U.role===r?"act":""}" data-r="${r}"><button class="rh" aria-pressed="${U.role===r}" style="background:none;color:inherit"><i class="dot" style="background:${MC[r]}"></i>${R[r][U.lang]}<span class="mute small" style="margin-left:auto">${i+1}</span></button><div class="chips">${l.filter(x=>x[1]===r).map(x=>chip(x[0],r,1)).join("")||(U.role===r?`<span class="mute small hint">${tr("Нажми на ник в списке")}</span>`:"")}</div></div>`).join("")}
+  <label class="f">${tr("Заметка")}<textarea id="note" rows="3" maxlength="500" placeholder="${tr("Например: ралли на 1:30, потом подкрепить обелиск")}">${esc(cur().n[b.id]||"")}</textarea></label>`;
+  e.scrollTop=st}
+function renderTable(){
+  $("#table").innerHTML=S.players.length?`<table><thead><tr><th>${tr("Игрок")}</th>${PH[U.lang].map((p,i)=>`<th>${i+1}. ${p}</th>`).join("")}</tr></thead><tbody>${S.players.slice().sort((a,b)=>a.bench-b.bench||a.name.localeCompare(b.name)).map(p=>`<tr><td><b>${esc(p.name)}</b>${p.bench?`<br><span class="mute small">${tr("замена")}</span>`:""}</td>${[0,1,2].map(i=>`<td>${tasks(p.id,i).map(t=>`<div>${esc(bn(t.b))}: <span class="mute">${R[t.r][U.lang].toLocaleLowerCase(U.lang)}</span></div>`).join("")||`<span class="mute">${tr("нет задачи")}</span>`}</td>`).join("")}</tr>`).join("")}</tbody></table>`:`<p class="mute">${tr("Сначала добавь игроков.")}</p>`}
+
+/* ---------- карта: мышь ---------- */
+const map=$("#map");let g=null;
+function pt(e){const m=map.getScreenCTM().inverse(),p=new DOMPoint(e.clientX,e.clientY).matrixTransform(m);return [Math.round(p.x),Math.round(p.y)]}
+function view(){const r=map.getBoundingClientRect();if(!r.width||!r.height)return false;const fitz=Math.min(r.width/W,r.height/H);
+  if(U.home)U.z=mob()?Math.max(r.width/W,r.height/H,.42):fitz;
+  U.z=Math.max(fitz,Math.min(3,U.z));const w=r.width/U.z,h=r.height/U.z,cl=(c,v,m)=>v>=m?m/2:Math.max(v/2,Math.min(m-v/2,c));
+  U.cx=cl(U.cx,w,W);U.cy=cl(U.cy,h,H);U.vb=[U.cx-w/2,U.cy-h/2,w,h];map.setAttribute("viewBox",U.vb.join(" "));return true}
+function zoom(f,c){c=c||[U.cx,U.cy];const o=U.z;U.home=false;U.z*=f;view();const k=o/U.z;U.cx=c[0]-(c[0]-U.cx)*k;U.cy=c[1]-(c[1]-U.cy)*k;view();redraw()}
+let rq=0;function redraw(){if(!rq)rq=setTimeout(()=>{rq=0;if(!down&&view())drawMap()},70)}
+new ResizeObserver(redraw).observe(map);
+function pick(id){U.sel=id;U.tab="map";U.view="map";if(id&&mob()){U.home=false;U.z=Math.max(U.z,.5);U.cx=BY[id].x;U.cy=BY[id].y}render()}
+map.addEventListener("wheel",e=>{e.preventDefault();zoom(e.deltaY>0?.87:1.15,pt(e))},{passive:false});
+const fg=new Map();let pin=null;
+const two=()=>{const [a,b]=[...fg.values()];return {d:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)||1,m:{clientX:(a.clientX+b.clientX)/2,clientY:(a.clientY+b.clientY)/2}}};
+map.addEventListener("pointerdown",e=>{if(e.button)return;fg.set(e.pointerId,e);map.setPointerCapture(e.pointerId);
+  if(fg.size===2){g=null;const t=map.querySelector("#tmpa");if(t)t.remove();const q=two();pin={d:q.d,z:U.z,w:pt(q.m)};U.home=false;return}
+  if(fg.size>2)return;const b=e.target.closest("[data-b]"),a=e.target.closest("[data-ar]");
+  g={x:e.clientX,y:e.clientY,b:b&&b.dataset.b,a:a&&+a.dataset.ar,s:pt(e),cx:U.cx,cy:U.cy,mv:false}});
+map.addEventListener("pointermove",e=>{if(fg.has(e.pointerId))fg.set(e.pointerId,e);
+  if(pin&&fg.size===2){const q=two();U.z=pin.z*q.d/pin.d;view();const n=pt(q.m);U.cx+=pin.w[0]-n[0];U.cy+=pin.w[1]-n[1];view();return}
+  if(!g)return;if(Math.hypot(e.clientX-g.x,e.clientY-g.y)>7)g.mv=true;if(!g.mv)return;
+  if(U.arrow){let t=map.querySelector("#tmpa");if(!t){t=document.createElementNS("http://www.w3.org/2000/svg","g");t.id="tmpa";map.append(t)}t.innerHTML=arrowSvg([...g.s,...pt(e)],-1)}
+  else{U.home=false;U.cx=g.cx-(e.clientX-g.x)/U.z;U.cy=g.cy-(e.clientY-g.y)/U.z;view()}});
+map.addEventListener("pointerup",e=>{fg.delete(e.pointerId);if(pin){if(fg.size<2)pin=null;setTimeout(redraw,0);return}
+  if(!g)return;const d=g;g=null;const t=map.querySelector("#tmpa");if(t)t.remove();
+  if(U.arrow){if(d.mv)change(()=>cur().r.push([...d.s,...pt(e)]));else if(d.a!=null)change(()=>cur().r.splice(d.a,1));return}
+  if(!d.mv)pick(d.b||null)});
+map.addEventListener("pointercancel",e=>{fg.delete(e.pointerId);g=pin=null;const t=map.querySelector("#tmpa");if(t)t.remove();redraw()});
+map.addEventListener("keydown",e=>{const b=e.target.closest("[data-b]");if(b&&(e.key==="Enter"||e.key===" ")){e.preventDefault();pick(b.dataset.b)}});
+/* перетаскивание ников */
+let drag=null;
+document.addEventListener("dragstart",e=>{const p=e.target.closest&&e.target.closest("[data-p]");if(!p)return;drag=p.dataset.p;e.dataTransfer.setData("text/plain",P(drag).name);e.dataTransfer.effectAllowed="copy"});
+document.addEventListener("dragend",()=>{drag=null;document.querySelectorAll(".over").forEach(x=>x.classList.remove("over"))});
+const tgt=e=>drag&&e.target.closest&&(e.target.closest("#map [data-b]")||e.target.closest("#right .role"));
+document.addEventListener("dragover",e=>{const t=tgt(e);document.querySelectorAll(".over").forEach(x=>x!==t&&x.classList.remove("over"));if(t){e.preventDefault();t.classList.add("over")}});
+document.addEventListener("drop",e=>{const t=tgt(e);if(!t)return;e.preventDefault();const p=drag;drag=null;down=false;
+  if(t.dataset.b){U.sel=t.dataset.b}else U.role=t.dataset.r;const bid=U.sel;render();assign(p,bid,U.role);});
+
+/* ---------- кнопки ---------- */
+$("#left").addEventListener("click",e=>{const p=e.target.closest("[data-p]"),d=e.target.closest("[data-ed]");
+  if(d)return editDlg(P(d.dataset.ed));if(e.target.closest("[data-demo]"))return demo();
+  if(p){if(!U.sel)return toast(tr("Сначала выбери здание на карте"));assign(p.dataset.p,U.sel,U.role,true)}});
+$("#right").addEventListener("click",e=>{const x=e.target.closest("[data-rm]"),r=e.target.closest("[data-r]"),go=e.target.closest("[data-go]");
+  if(x)return change(()=>drop(cur(),U.sel,x.dataset.rm));if(e.target.closest("[data-close]")){U.sel=null;return render()}
+  if(go){return pick(go.dataset.go)}if(r){U.role=r.dataset.r;renderRight()}});
+$("#right").addEventListener("change",e=>{if(e.target.id==="note"){const v=e.target.value.trim(),b=U.sel;change(()=>{if(v)cur().n[b]=v;else delete cur().n[b]})}});
+$("#phases").onclick=e=>{const b=e.target.closest("[data-ph]");if(b){U.ph=+b.dataset.ph;render()}};
+document.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>{U.view=b.dataset.view;U.tab=U.view;render()});
+$("#bArrow").onclick=()=>{U.arrow=!U.arrow;render();if(U.arrow)toast(tr("Тяни по карте, чтобы нарисовать. Нажми на стрелку, чтобы удалить"))};
+$("#bCopy").onclick=()=>{change(()=>{S.ph[U.ph]=JSON.parse(JSON.stringify(S.ph[U.ph-1]))});toast(tr("Этап {0} скопирован сюда. Вернуть: «Отменить»",U.ph))};
+$("#bClear").onclick=()=>{change(()=>{S.ph[U.ph]={a:{},n:{},r:[]}});toast(tr("Этап очищен. Вернуть: «Отменить»"))};
+$("#zi").onclick=()=>zoom(1.3);$("#zo").onclick=()=>zoom(.77);$("#zr").onclick=()=>{U.home=false;U.z=0;view();drawMap()};
+$("#bWide").onclick=()=>{U.wide=!U.wide;$("main").classList.toggle("wide",U.wide);$("#bWide").setAttribute("aria-pressed",U.wide)};
+$("#lang").onchange=e=>{U.lang=e.target.value;try{localStorage.setItem(LS+"-lang",U.lang)}catch(_){}tstat();render()};
+$("#menu").onclick=()=>$("#menu").setAttribute("aria-expanded",$("header").classList.toggle("open"));
+document.addEventListener("click",e=>{if(!e.target.closest("#menu")&&!e.target.closest("#acts input,#acts select")&&$("header").classList.contains("open")){$("header").classList.remove("open");$("#menu").setAttribute("aria-expanded",false)}});
+$("#nav").onclick=e=>{const b=e.target.closest("[data-tab]");if(!b)return;U.tab=b.dataset.tab;U.sel=null;U.view=U.tab==="table"?"table":"map";render()};
+$("#undo").onclick=undo;$("#q").oninput=renderRoster;$("#flt").onchange=renderRoster;$("#srt").onchange=renderRoster;
+$("#pname").onchange=e=>change(()=>{S.name=e.target.value.trim()});$("#pwhen").onchange=e=>change(()=>{S.when=e.target.value});$("#side").onchange=e=>change(()=>{S.side=e.target.value});
+$("#bNew").onclick=()=>{change(()=>{const p=S.players,s=S.side,l=S.lang;S=blank();S.players=p;S.side=s;S.lang=l});U.sel=null;U.ph=0;render();toast(tr("Новый план, состав сохранён. Вернуть: «Отменить»"))};
+document.addEventListener("keydown",e=>{const inp=/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)||$("#dlg").open;
+  if((e.ctrlKey||e.metaKey)&&e.code==="KeyZ"&&!inp){e.preventDefault();undo()}
+  if(inp||e.ctrlKey||e.metaKey||e.altKey)return;
+  if(U.sel&&/^[1-5]$/.test(e.key)){U.role=RK[e.key-1];renderRight()}if(e.key==="Escape"){U.sel=null;U.arrow=false;render()}});
+/* окна */
+const dlg=$("#dlg");function openDlg(h){dlg.innerHTML=h;dlg.showModal()}
+dlg.addEventListener("click",e=>{if(e.target===dlg||e.target.closest("[data-x]"))dlg.close()});
+const num=v=>{const n=parseFloat(String(v).replace(",","."));return n>0?n:null};
+function editDlg(p){
+  openDlg(`<form><h2>${tr(p?"Изменить игрока":"Новый игрок")}</h2><label class="f">${tr("Ник")}<input name="n" required maxlength="40" value="${esc(p?p.name:"")}"></label><label class="f">${tr("Сила, млн")}<input name="w" inputmode="decimal" value="${p&&p.power||""}"></label><label class="f">${tr("Войска")}<select name="t">${Object.entries(TYPES).map(([k,v])=>`<option value="${k}" ${p&&p.type===k?"selected":""}>${tr(v)}</option>`).join("")}</select></label><label class="f"><input type="checkbox" name="b" style="width:auto" ${p&&p.bench?"checked":""}> ${tr("В замене")}</label><div class="foot">${p?`<button type="button" id="del" style="margin-right:auto">${tr("Удалить игрока")}</button>`:""}<button type="button" data-x>${tr("Отмена")}</button><button class="main">${tr("Сохранить")}</button></div></form>`);
+  const f=dlg.querySelector("form");f.onsubmit=e=>{e.preventDefault();const n=f.n.value.trim();if(!n)return;
+    change(()=>{const o={name:n,power:num(f.w.value),type:f.t.value,bench:f.b.checked};if(p)Object.assign(P(p.id),o);else S.players.push({id:uid(),...o})});dlg.close()};
+  if(p)$("#del").onclick=()=>{change(()=>{S.players=S.players.filter(x=>x.id!==p.id);S.ph.forEach(d=>B.forEach(b=>drop(d,b.id,p.id)))});dlg.close();toast(tr("Игрок удалён. Вернуть: «Отменить»"))}}
+$("#bAdd").onclick=()=>editDlg(null);
+function addMany(txt){const have=new Set(S.players.map(p=>p.name.toLowerCase()));let n=0;
+  txt.split(/\r?\n/).forEach(r=>{let s=r.trim(),w=null;const m=s.match(/^(.*?)\s*[;,\t]\s*(\d+(?:[.,]\d+)?)\s*[mMмМ]?$/);if(m&&m[1]){s=m[1].trim();w=num(m[2])}
+    s=s.slice(0,40);if(!s||have.has(s.toLowerCase()))return;have.add(s.toLowerCase());S.players.push({id:uid(),name:s,power:w,type:"",bench:S.players.filter(p=>!p.bench).length>=30});n++});return n}
+$("#bBulk").onclick=()=>{openDlg(`<h2>${tr("Вставить список")}</h2><p class="mute">${tr("Один ник в строке. Силу в миллионах можно дописать через запятую. После 30 человек остальные попадут в замену.")}</p><textarea id="bulk" rows="12" placeholder="Player One, 85&#10;Player Two, 62&#10;Player Three" aria-label="${tr("Список игроков")}"></textarea><div class="foot"><button data-x>${tr("Отмена")}</button><button class="main" id="bulkOk">${tr("Добавить")}</button></div>`);
+  $("#bulkOk").onclick=()=>{const t=$("#bulk").value;let n=0;change(()=>{n=addMany(t)});dlg.close();toast(tr("Добавлено игроков: {0}",n))}};
+function demo(){change(()=>{addMany("Ramses, 98\nAnubis, 91\nCleo, 87\nHorus, 84\nBastet, 76\nThoth, 72\nSobek, 70\nKhufu, 66\nNefer, 61\nIsis_77, 58\nAmon, 54\nRa, 52");const i=n=>S.players.find(p=>p.name===n).id;
+  S.ph[0]={a:{ob1:[[i("Ramses"),"rl"],[i("Cleo"),"rj"],[i("Thoth"),"rj"],[i("Sobek"),"gl"],[i("Nefer"),"gj"]],ob2:[[i("Horus"),"gl"],[i("Amon"),"gj"]],os1:[[i("Anubis"),"rl"],[i("Bastet"),"rj"],[i("Khufu"),"rj"]],oi3:[[i("Isis_77"),"gl"],[i("Ra"),"fd"]]},n:{os1:tr("Ралли сразу после старта")},r:[[395,200,770,160],[330,250,930,650]]}});pick("ob1")}
+
+/* ---------- текст, картинка, файл ---------- */
+const when=()=>S.when?S.when.replace(/^(\d+)-(\d+)-(\d+)T/,"$3.$2.$1 "):"";
+function planText(phs,by,L){const o=[["ARK OF OSIRIS",S.name,when()].filter(Boolean).join(" | ")];
+  if(by==="p"){S.players.slice().sort((a,b)=>a.name.localeCompare(b.name)).forEach(p=>{const l=phs.flatMap(i=>{const t=tasks(p.id,i);return t.length?[`  ${tr("Этап")} ${i+1}: `+t.map(x=>`${bn(x.b,L)} (${R[x.r][L].toLocaleLowerCase(L)})`).join("; ")]:[]});if(l.length)o.push("",p.name,...l)})}
+  else phs.forEach(i=>{o.push("",`=== ${tr("Этап")} ${i+1}: ${PH[L][i]} ===`);let any=0;
+    B.forEach(b=>{const l=list(b.id,i),n=S.ph[i].n[b.id];if(!l.length&&!n)return;any=1;o.push("",bn(b,L));
+      RK.forEach(r=>{const x=l.filter(e=>e[1]===r).map(e=>P(e[0]).name);if(x.length)o.push(`  ${R[r][L]}: ${x.join(", ")}`)});if(n)o.push(`  ${tr("Заметка")}: ${n}`)});
+    if(!any)o.push(tr("Нет назначений"))});
+  return o.join("\n")}
+$("#bText").onclick=()=>{openDlg(`<h2>${tr("Текст для чата")}</h2><div class="row" style="margin:10px 0"><select id="t1" aria-label="${tr("Этап")}"><option value="c">${tr("Этап")} ${U.ph+1}</option><option value="a">${tr("Все этапы")}</option></select><select id="t2" aria-label="${tr("Группировка")}"><option value="b">${tr("По зданиям")}</option><option value="p">${tr("По игрокам")}</option></select><select id="t3" aria-label="${tr("Язык")}"><option value="en">English</option><option value="ru">Русский</option><option value="tr">Türkçe</option></select></div><textarea id="tt" rows="15" readonly aria-label="${tr("Текст плана")}"></textarea><div class="foot"><button data-x>${tr("Закрыть")}</button><button class="main" id="tc">${tr("Скопировать")}</button></div>`);
+  $("#t3").value=U.lang;const f=()=>{const L=$("#t3").value;$("#tt").value=inL(L,()=>planText($("#t1").value==="c"?[U.ph]:[0,1,2],$("#t2").value,L))};f();["#t1","#t2","#t3"].forEach(s=>$(s).onchange=f);
+  $("#tc").onclick=async()=>{const t=$("#tt");let ok=false;try{await navigator.clipboard.writeText(t.value);ok=true}catch(e){t.select();try{ok=document.execCommand("copy")}catch(_){}}$("#tc").textContent=tr(ok?"Скопировано":"Выдели и скопируй вручную");if(!ok)t.select()}};
+const fn=()=>(S.name||"AOO plan").replace(/[^\p{L}\p{N} ._-]+/gu," ").trim()||"AOO plan";
+let DL=null,hosted=!!(window.claude&&claude.use);if(hosted)claude.use("downloads").then(d=>{DL=d}).catch(()=>{});
+async function save(blob,name){
+  if(hosted){if(!DL)return toast(tr("Здесь сохранить файл нельзя. Открой программу из файла"));try{await DL.save({filename:name,data:blob});toast(tr("Файл сохранён"))}catch(e){}return}
+  if(mob()&&navigator.canShare)try{const f=new File([blob],name,{type:blob.type});if(navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}}catch(e){if(e.name==="AbortError")return}
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);toast(tr("Файл сохранён"))}
+function wrap(t,w,s){const out=[];let l="";for(const x of t.split(/\s+/)){const n=l?l+" "+x:x;if(tw(n,s)>w&&l){out.push(l);l=x}else l=n}if(l)out.push(l);return out}
+function sheet(ph){ // карта и полный список под ней
+  const L=U.lang,col=[0,0,0],top=80+H+24;let body="";
+  B.forEach(b=>{const l=list(b.id,ph),n=S.ph[ph].n[b.id];if(!l.length&&!n)return;const c=col.indexOf(Math.min(...col)),x=30+c*522;let y=top+col[c]+24;
+    body+=T(x,y,24,"#f0bf52",bn(b),'font-weight="700"');
+    RK.forEach(r=>{const q=l.filter(e=>e[1]===r).map(e=>P(e[0]).name);if(q.length)wrap(R[r][L]+": "+q.join(", "),490,20).forEach(t=>{y+=27;body+=T(x,y,20,"#eef2fa",t)})});
+    if(n)wrap(tr("Заметка")+": "+n,490,20).forEach(t=>{y+=27;body+=T(x,y,20,"#a9b7d3",t)});col[c]=y-top+26});
+  const h=top+Math.max(...col)+16,head=[S.name||"Ark of Osiris",`${tr("Этап")} ${ph+1}: ${PH[L][ph]}`,when()].filter(Boolean).join("   |   ");
+  return {h,svg:`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${h}" viewBox="0 0 ${W} ${h}"><rect width="${W}" height="${h}" fill="#101b33"/><svg y="80" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><image width="${W}" height="${H}" preserveAspectRatio="none" href="${bgImg()}"/>${mapSvg(ph,true)}</svg><rect width="${W}" height="80" fill="#101b33"/>${T(30,52,32,"#eef2fa",cut(head,1540,32,1),'font-weight="700"')}${body}</svg>`}}
+$("#bPng").onclick=()=>{const {svg,h}=sheet(U.ph),im=new Image(),ph=U.ph;im.onload=()=>{const c=document.createElement("canvas");c.width=W*1.25;c.height=h*1.25;const x=c.getContext("2d");x.scale(1.25,1.25);x.drawImage(im,0,0);
+  c.toBlob(b=>{if(!b)return toast(tr("Не получилось создать картинку"));
+    openDlg(`<h2>${tr("Картинка этапа {0}",ph+1)}</h2><img id="png" alt="${tr("Картинка этапа {0}",ph+1)}"><p class="mute small">${tr("На телефоне можно удерживать картинку, чтобы сохранить или отправить.")}</p><div class="foot"><button data-x>${tr("Закрыть")}</button><button class="main" id="dlp">${tr("Скачать")}</button></div>`);
+    $("#png").src=c.toDataURL("image/jpeg",.9);$("#dlp").onclick=()=>save(b,`${fn()} - ${ph+1}.png`)})};im.onerror=()=>toast(tr("Не получилось создать картинку"));im.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg)};
+$("#bSave").onclick=()=>{save(new Blob([JSON.stringify(S,null,1)],{type:"application/json"}),fn()+".json")};
+$("#bOpen").onclick=()=>$("#file").click();
+$("#file").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;try{const n=clean(JSON.parse(await f.text()));change(()=>{S=n});U.sel=null;U.ph=0;render();toast(tr("План открыт"))}catch(_){toast(tr("Это не файл плана AOO Planner"))}};
+tstat();render();
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+</script>
+</body>
+</html>
