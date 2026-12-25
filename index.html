@@ -339,10 +339,11 @@ function toast(t){const e=$("#toast");(dlg.open?dlg:document.body).append(e);e.t
 const P=id=>S.players.find(p=>p.id===id), cur=()=>S.ph[U.ph], bn=(b,l=U.lang)=>b[l];
 const list=(bid,ph=U.ph)=>S.ph[ph].a[bid]||[];
 const tasks=(pid,ph=U.ph)=>B.flatMap(b=>list(b.id,ph).filter(e=>e[0]===pid).map(e=>({b,r:e[1],t:e[2]||""})));
-function drop(d,bid,pid){const l=(d.a[bid]||[]).filter(e=>e[0]!==pid);if(l.length)d.a[bid]=l;else delete d.a[bid]}
-function assign(pid,bid,role,toggle){change(()=>{const d=cur(),old=list(bid).find(e=>e[0]===pid);
-  if(old&&old[1]===role){if(toggle)drop(d,bid,pid);return}
-  drop(d,bid,pid);(d.a[bid]=d.a[bid]||[]).push([pid,role,P(pid)["t"+kd(role)]||""])})}
+/* k: r ралли, g гарнизон, f поле. В одном здании у игрока может быть по одной роли каждого вида */
+function drop(d,bid,pid,k){const l=(d.a[bid]||[]).filter(e=>e[0]!==pid||(k&&e[1][0]!==k));if(l.length)d.a[bid]=l;else delete d.a[bid]}
+function assign(pid,bid,role,toggle){change(()=>{const d=cur(),k=role[0],old=list(bid).find(e=>e[0]===pid&&e[1][0]===k);
+  if(old&&old[1]===role){if(toggle)drop(d,bid,pid,k);return}
+  drop(d,bid,pid,k);(d.a[bid]=d.a[bid]||[]).push([pid,role,P(pid)["t"+kd(role)]||""])})}
 const nt=e=>P(e[0]).name+(e[2]?` (${tr(TN[e[2]]).toLocaleLowerCase(U.lang)})`:"");
 const sorted=l=>l.slice().sort((a,b)=>RK.indexOf(a[1])-RK.indexOf(b[1]));
 
@@ -473,11 +474,11 @@ function renderRoster(){
   if(s==="power")l.sort((a,b)=>(b.power||0)-(a.power||0));if(s==="name")l.sort((a,b)=>a.name.localeCompare(b.name));
   l.sort((a,b)=>a.bench-b.bench);
   const box=$("#roster"),st=box.scrollTop;
-  box.innerHTML=l.map(p=>{const t=tasks(p.id),on=U.sel&&t.some(x=>x.b.id===U.sel);
+  box.innerHTML=l.map(p=>{const t=tasks(p.id),on=U.sel&&t.some(x=>x.b.id===U.sel&&x.r[0]===U.role[0]);
     return `<div class="pl ${on?"on":""} ${p.bench?"bench":""}"><button class="hit" draggable="true" data-p="${p.id}" title="${esc(t.map(x=>bn(x.b)+": "+R[x.r][U.lang]).join("\n")||tr("Без задачи на этом этапе"))}"><span class="nm">${esc(p.name)}</span><span class="dots">${t.map(x=>`<i class="dot" style="background:${{rl:"#ff6a4a",rj:"#c9604c",gl:"#2fd6c6",gj:"#3a918a",fd:"#a583e6"}[x.r]}"></i>`).join("")}</span><span class="tt">${p.tr?ic("r",13)+ic(p.tr,18):""}${p.tg?ic("g",13)+ic(p.tg,18):""}</span><span class="pw">${p.power?p.power+"M":""}</span></button><button class="ed" data-ed="${p.id}" aria-label="${tr("Изменить: ")}${esc(p.name)}">✎</button></div>`}).join("")
     ||(S.players.length?`<p class="mute" style="padding:8px">${tr("Никого не найдено.")}</p>`:`<div style="padding:8px"><p>${tr("Список пуст. Вставь ники участников, по одному в строке.")}</p></div>`);
   box.scrollTop=st}
-const chip=(pid,r,y)=>`<div class="chip" style="background:${MC[r]};color:#fff"><button class="tb" data-tp="${pid}" aria-label="${tr("Выбрать войска: ")}${esc(P(pid).name)}">${ic(y||"none",22)}</button><span>${esc(P(pid).name)}</span><button data-rm="${pid}" aria-label="${tr("Убрать: ")}${esc(P(pid).name)}">×</button></div>`;
+const chip=(pid,r,y)=>`<div class="chip" style="background:${MC[r]};color:#fff"><button class="tb" data-tp="${pid}" data-rk="${r}" aria-label="${tr("Выбрать войска: ")}${esc(P(pid).name)}">${ic(y||"none",22)}</button><span>${esc(P(pid).name)}</span><button data-rm="${pid}" data-rk="${r}" aria-label="${tr("Убрать: ")}${esc(P(pid).name)}">×</button></div>`;
 function renderRight(){
   const e=$("#right"),st=e.scrollTop;
   if(!U.sel){
@@ -540,8 +541,8 @@ $("#left").addEventListener("click",e=>{const p=e.target.closest("[data-p]"),d=e
   if(d)return editDlg(P(d.dataset.ed));
   if(p){if(!U.sel)return toast(tr("Сначала выбери здание на карте"));assign(p.dataset.p,U.sel,U.role,true)}});
 $("#right").addEventListener("click",e=>{const x=e.target.closest("[data-rm]"),r=e.target.closest("[data-r]"),go=e.target.closest("[data-go]");
-  if(x)return change(()=>drop(cur(),U.sel,x.dataset.rm));const tp=e.target.closest("[data-tp]");if(tp)return troopDlg(tp.dataset.tp);if(e.target.closest("[data-close]")){U.sel=null;return render()}
-  if(go){return pick(go.dataset.go)}if(r){U.role=r.dataset.r;renderRight()}});
+  if(x)return change(()=>drop(cur(),U.sel,x.dataset.rm,x.dataset.rk[0]));const tp=e.target.closest("[data-tp]");if(tp)return troopDlg(tp.dataset.tp,tp.dataset.rk);if(e.target.closest("[data-close]")){U.sel=null;return render()}
+  if(go){return pick(go.dataset.go)}if(r){U.role=r.dataset.r;renderRoster();renderRight()}});
 $("#right").addEventListener("change",e=>{if(e.target.id==="note"){const v=e.target.value.trim(),b=U.sel;change(()=>{if(v)cur().n[b]=v;else delete cur().n[b]})}});
 $("#phases").onclick=e=>{const b=e.target.closest("[data-ph]");if(b){U.ph=+b.dataset.ph;render()}};
 document.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>{U.view=b.dataset.view;U.tab=U.view;render()});
@@ -560,15 +561,15 @@ $("#bNew").onclick=()=>{change(()=>{const p=S.players,s=S.side,l=S.lang;S=blank(
 document.addEventListener("keydown",e=>{const inp=/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)||$("#dlg").open;
   if((e.ctrlKey||e.metaKey)&&e.code==="KeyZ"&&!inp){e.preventDefault();undo()}
   if(inp||e.ctrlKey||e.metaKey||e.altKey)return;
-  if(U.sel&&/^[1-5]$/.test(e.key)){U.role=RK[e.key-1];renderRight()}if(e.key==="Escape"){U.sel=null;U.arrow=false;render()}});
+  if(U.sel&&/^[1-5]$/.test(e.key)){U.role=RK[e.key-1];renderRoster();renderRight()}if(e.key==="Escape"){U.sel=null;U.arrow=false;render()}});
 /* окна */
 const dlg=$("#dlg");function openDlg(h){document.body.append($("#toast"));dlg.innerHTML=h;if(!dlg.open)dlg.showModal()}
 dlg.addEventListener("close",()=>document.body.append($("#toast")));dlg.addEventListener("click",e=>{if(e.target===dlg||e.target.closest("[data-x]"))dlg.close()});
 const num=v=>{const n=parseFloat(String(v).replace(",","."));return n>0?n:null};
 const pickRow=(n,t,v,k)=>`<fieldset class="tp"><legend>${k?ic(k,16)+" ":""}${t}</legend>${TP.map(x=>`<label><input type="radio" name="${n}" value="${x}" ${v===x?"checked":""}>${ic(x,30)}<span>${tr(TN[x])}</span></label>`).join("")}<label><input type="radio" name="${n}" value="" ${v?"":"checked"}>${ic("none",30)}<span>${tr("Не выбрано")}</span></label></fieldset>`;
-function troopDlg(pid){const bid=U.sel,e0=list(bid).find(e=>e[0]===pid);if(!e0)return;const k=kd(e0[1]);
+function troopDlg(pid,role){const bid=U.sel,e0=list(bid).find(e=>e[0]===pid&&e[1]===role);if(!e0)return;const k=kd(e0[1]);
   openDlg(`<form><h2>${esc(P(pid).name)}</h2>${pickRow("t",tr("Чем идёт: {0}",R[e0[1]][U.lang].toLocaleLowerCase(U.lang)),e0[2],e0[1][0])}<p class="mute small">${tr("Выбор сохранится у игрока, и в следующий раз значок поставится сам.")}</p><div class="foot"><button type="button" data-x>${tr("Закрыть")}</button></div></form>`);
-  dlg.querySelector("form").onchange=x=>{const v=x.target.value;dlg.close();change(()=>{const e=list(bid).find(e=>e[0]===pid);if(e)e[2]=v;if(v)P(pid)["t"+k]=v})}}
+  dlg.querySelector("form").onchange=x=>{const v=x.target.value;dlg.close();change(()=>{const e=list(bid).find(e=>e[0]===pid&&e[1]===role);if(e)e[2]=v;if(v)P(pid)["t"+k]=v})}}
 function editDlg(p){
   openDlg(`<form><h2>${tr(p?"Изменить игрока":"Новый игрок")}</h2><label class="f">${tr("Ник")}<input name="n" required maxlength="40" value="${esc(p?p.name:"")}"></label><label class="f">${tr("Сила, млн")}<input name="w" inputmode="decimal" value="${p&&p.power||""}"></label>${pickRow("tr",tr("Чем собирает ралли"),p&&p.tr,"r")}${pickRow("tg",tr("Чем стоит в гарнизоне"),p&&p.tg,"g")}<label class="f"><input type="checkbox" name="b" style="width:auto" ${p&&p.bench?"checked":""}> ${tr("В замене")}</label><div class="foot">${p?`<button type="button" id="del" style="margin-right:auto">${tr("Удалить игрока")}</button>`:""}<button type="button" data-x>${tr("Отмена")}</button><button class="main">${tr("Сохранить")}</button></div></form>`);
   const f=dlg.querySelector("form");f.onsubmit=e=>{e.preventDefault();const n=f.n.value.trim();if(!n)return;
